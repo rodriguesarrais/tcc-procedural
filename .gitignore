@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+build/
+dist/
+
+# Generated results (reproducible from the scripts; do not version raw data)
+results/raw/*
+results/figures/*
+results/samples/*
+!results/**/.gitkeep
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
