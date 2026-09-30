@@ -71,7 +71,7 @@ def test_shortest_path():
     assert path is not None
     assert path[0] == (1, 1) and path[-1] == (3, 3)
     assert len(path) == 5
-    for (ax, ay), (bx, by) in zip(path, path[1:]):
+    for (ax, ay), (bx, by) in zip(path, path[1:], strict=False):
         assert abs(ax - bx) + abs(ay - by) == 1
     blocked = Grid.from_strings(["#.#.#"])
     assert shortest_path(blocked, (1, 0), (3, 0)) is None

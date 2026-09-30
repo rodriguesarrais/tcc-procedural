@@ -82,3 +82,13 @@ def test_experiment_definitions_match_plan():
     assert len({g.config_id for g in sens.generators}) == 18
     cleanup = get_experiment("cleanup")
     assert [g.algorithm for g in cleanup.generators] == ["ca_cleanup"]
+
+
+def test_config_id_round_trip():
+    from pcg.generators import config_from_id, config_id, generator_from_id
+
+    for cfg in (CellularConfig(fill_prob=0.4, iterations=7), BSPConfig(min_leaf_size=16, max_depth=4)):
+        assert config_from_id(type(cfg), config_id(cfg)) == cfg
+    gen = generator_from_id("bsp", config_id(BSPConfig(max_depth=4)))
+    assert gen.config == BSPConfig(max_depth=4)
+    assert config_from_id(CellularConfig, "default") == CellularConfig()

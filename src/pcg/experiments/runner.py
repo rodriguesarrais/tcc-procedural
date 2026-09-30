@@ -18,7 +18,7 @@ import platform
 import subprocess
 import time
 from collections.abc import Callable, Iterable, Iterator
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -139,7 +139,7 @@ def _git_commit() -> str | None:
 def environment_info() -> dict[str, Any]:
     ram = _ram_bytes()
     return {
-        "date_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "date_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "python_version": platform.python_version(),
         "python_implementation": platform.python_implementation(),
         "os": platform.platform(),

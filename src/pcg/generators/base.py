@@ -49,6 +49,22 @@ def short_config_label(config: Any) -> str:
 
 def parse_config_id(value: str) -> dict[str, str]:
     """Inverse of :func:`config_id` (values are returned as strings)."""
-    if not value:
+    if not value or value == "default":
         return {}
     return dict(part.split("=", 1) for part in value.split(";"))
+
+
+def config_from_id(config_cls: type, value: str) -> Any:
+    """Rebuild a config dataclass from its :func:`config_id` string.
+
+    Each value is converted with the type of the field's default value.
+    """
+    defaults = config_cls()
+    kwargs: dict[str, Any] = {}
+    for name, raw in parse_config_id(value).items():
+        default = getattr(defaults, name)
+        if isinstance(default, tuple):
+            kwargs[name] = tuple(type(d)(v) for d, v in zip(default, raw.split(":"), strict=True))
+        else:
+            kwargs[name] = type(default)(raw)
+    return config_cls(**kwargs)

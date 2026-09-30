@@ -11,6 +11,7 @@ dist/
 results/raw/*
 results/figures/*
 results/samples/*
+results/tables/*
 !results/**/.gitkeep
 
 # OS / editors

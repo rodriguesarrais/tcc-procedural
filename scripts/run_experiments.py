@@ -16,18 +16,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from pcg.experiments.config import EXPERIMENTS, get_experiment  # noqa: E402
+from pcg.experiments.config import EXPERIMENTS, get_experiment, parse_size  # noqa: E402
 from pcg.experiments.runner import run_experiment  # noqa: E402
 
 
-def parse_size(value: str) -> tuple[int, int]:
-    """Accept ``128`` (square) or ``160x90``."""
+def size_arg(value: str) -> tuple[int, int]:
     try:
-        if "x" in value.lower():
-            w, h = value.lower().split("x", 1)
-            return int(w), int(h)
-        n = int(value)
-        return n, n
+        return parse_size(value)
     except ValueError:
         raise argparse.ArgumentTypeError(f"invalid size {value!r}; use 128 or 160x90") from None
 
@@ -48,7 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed-start", type=int, default=0, help="first seed (default: 0)")
     parser.add_argument(
         "--sizes",
-        type=parse_size,
+        type=size_arg,
         nargs="+",
         help="grid sizes, e.g. 64 128 256 or 160x90 (default: the experiment's own)",
     )

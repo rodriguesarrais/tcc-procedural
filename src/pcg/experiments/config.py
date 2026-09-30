@@ -18,6 +18,16 @@ from pcg.generators import (
 Size = tuple[int, int]
 
 
+def parse_size(value: str) -> Size:
+    """Parse ``128`` (square) or ``160x90`` into ``(width, height)``."""
+    text = value.lower().strip()
+    if "x" in text:
+        w, h = text.split("x", 1)
+        return int(w), int(h)
+    n = int(text)
+    return n, n
+
+
 @dataclass(frozen=True)
 class GeneratorSpec:
     algorithm: str
