@@ -52,8 +52,9 @@ their median times.
 
 ### Individual steps
 
-Every step is a single command. Outputs go to `results/` (ignored by git; everything
-there is regenerated from the seeds).
+Every step is a single command. Outputs go to `results/`. The files of the run reported
+in the article are versioned; `results/ENVIRONMENT.md` catalogues the machine and
+software of that run. Re-running overwrites them.
 
 | Step | Command | Output |
 |---|---|---|

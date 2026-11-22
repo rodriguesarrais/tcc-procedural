@@ -1,0 +1,2 @@
+# Keep experiment data byte-identical on every platform
+results/** -text

@@ -7,11 +7,9 @@ __pycache__/
 build/
 dist/
 
-# Generated results (reproducible from the scripts; do not version raw data)
-results/raw/*
-results/figures/*
+# Results: the run reported in the article (2026-11-22) is versioned in results/raw,
+# results/tables, results/figures and results/archive. Sample PNGs stay local.
 results/samples/*
-results/tables/*
 !results/**/.gitkeep
 
 # OS / editors

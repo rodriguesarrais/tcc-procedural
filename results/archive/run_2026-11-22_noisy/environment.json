@@ -1,0 +1,309 @@
+{
+  "main": {
+    "date_utc": "2026-11-22T13:53:04+00:00",
+    "python_version": "3.12.13",
+    "python_implementation": "CPython",
+    "os": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64",
+    "cpu": "Intel64 Family 6 Model 167 Stepping 1, GenuineIntel",
+    "cpu_count": 12,
+    "ram_gb": 31.86,
+    "git_commit": "a53a552d90d79890c2210b9b750187466dc00f4a",
+    "experiment": {
+      "name": "main",
+      "seeds": [
+        0,
+        999
+      ],
+      "n_seeds": 1000,
+      "sizes": [
+        "64x64",
+        "128x128",
+        "256x256"
+      ],
+      "warmup": 20,
+      "generators": [
+        {
+          "algorithm": "ca",
+          "config": {
+            "fill_prob": 0.45,
+            "iterations": 5,
+            "wall_threshold": 5
+          }
+        },
+        {
+          "algorithm": "bsp",
+          "config": {
+            "min_leaf_size": 10,
+            "max_depth": 6,
+            "split_ratio_range": [
+              0.4,
+              0.6
+            ],
+            "room_margin": 1,
+            "min_room_size": 4,
+            "corridor_width": 1
+          }
+        }
+      ]
+    }
+  },
+  "sensitivity": {
+    "date_utc": "2026-11-22T13:59:39+00:00",
+    "python_version": "3.12.13",
+    "python_implementation": "CPython",
+    "os": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64",
+    "cpu": "Intel64 Family 6 Model 167 Stepping 1, GenuineIntel",
+    "cpu_count": 12,
+    "ram_gb": 31.86,
+    "git_commit": "a53a552d90d79890c2210b9b750187466dc00f4a",
+    "experiment": {
+      "name": "sensitivity",
+      "seeds": [
+        0,
+        499
+      ],
+      "n_seeds": 500,
+      "sizes": [
+        "128x128"
+      ],
+      "warmup": 20,
+      "generators": [
+        {
+          "algorithm": "ca",
+          "config": {
+            "fill_prob": 0.4,
+            "iterations": 3,
+            "wall_threshold": 5
+          }
+        },
+        {
+          "algorithm": "ca",
+          "config": {
+            "fill_prob": 0.4,
+            "iterations": 5,
+            "wall_threshold": 5
+          }
+        },
+        {
+          "algorithm": "ca",
+          "config": {
+            "fill_prob": 0.4,
+            "iterations": 7,
+            "wall_threshold": 5
+          }
+        },
+        {
+          "algorithm": "ca",
+          "config": {
+            "fill_prob": 0.45,
+            "iterations": 3,
+            "wall_threshold": 5
+          }
+        },
+        {
+          "algorithm": "ca",
+          "config": {
+            "fill_prob": 0.45,
+            "iterations": 5,
+            "wall_threshold": 5
+          }
+        },
+        {
+          "algorithm": "ca",
+          "config": {
+            "fill_prob": 0.45,
+            "iterations": 7,
+            "wall_threshold": 5
+          }
+        },
+        {
+          "algorithm": "ca",
+          "config": {
+            "fill_prob": 0.5,
+            "iterations": 3,
+            "wall_threshold": 5
+          }
+        },
+        {
+          "algorithm": "ca",
+          "config": {
+            "fill_prob": 0.5,
+            "iterations": 5,
+            "wall_threshold": 5
+          }
+        },
+        {
+          "algorithm": "ca",
+          "config": {
+            "fill_prob": 0.5,
+            "iterations": 7,
+            "wall_threshold": 5
+          }
+        },
+        {
+          "algorithm": "bsp",
+          "config": {
+            "min_leaf_size": 6,
+            "max_depth": 4,
+            "split_ratio_range": [
+              0.4,
+              0.6
+            ],
+            "room_margin": 1,
+            "min_room_size": 4,
+            "corridor_width": 1
+          }
+        },
+        {
+          "algorithm": "bsp",
+          "config": {
+            "min_leaf_size": 6,
+            "max_depth": 6,
+            "split_ratio_range": [
+              0.4,
+              0.6
+            ],
+            "room_margin": 1,
+            "min_room_size": 4,
+            "corridor_width": 1
+          }
+        },
+        {
+          "algorithm": "bsp",
+          "config": {
+            "min_leaf_size": 6,
+            "max_depth": 8,
+            "split_ratio_range": [
+              0.4,
+              0.6
+            ],
+            "room_margin": 1,
+            "min_room_size": 4,
+            "corridor_width": 1
+          }
+        },
+        {
+          "algorithm": "bsp",
+          "config": {
+            "min_leaf_size": 10,
+            "max_depth": 4,
+            "split_ratio_range": [
+              0.4,
+              0.6
+            ],
+            "room_margin": 1,
+            "min_room_size": 4,
+            "corridor_width": 1
+          }
+        },
+        {
+          "algorithm": "bsp",
+          "config": {
+            "min_leaf_size": 10,
+            "max_depth": 6,
+            "split_ratio_range": [
+              0.4,
+              0.6
+            ],
+            "room_margin": 1,
+            "min_room_size": 4,
+            "corridor_width": 1
+          }
+        },
+        {
+          "algorithm": "bsp",
+          "config": {
+            "min_leaf_size": 10,
+            "max_depth": 8,
+            "split_ratio_range": [
+              0.4,
+              0.6
+            ],
+            "room_margin": 1,
+            "min_room_size": 4,
+            "corridor_width": 1
+          }
+        },
+        {
+          "algorithm": "bsp",
+          "config": {
+            "min_leaf_size": 16,
+            "max_depth": 4,
+            "split_ratio_range": [
+              0.4,
+              0.6
+            ],
+            "room_margin": 1,
+            "min_room_size": 4,
+            "corridor_width": 1
+          }
+        },
+        {
+          "algorithm": "bsp",
+          "config": {
+            "min_leaf_size": 16,
+            "max_depth": 6,
+            "split_ratio_range": [
+              0.4,
+              0.6
+            ],
+            "room_margin": 1,
+            "min_room_size": 4,
+            "corridor_width": 1
+          }
+        },
+        {
+          "algorithm": "bsp",
+          "config": {
+            "min_leaf_size": 16,
+            "max_depth": 8,
+            "split_ratio_range": [
+              0.4,
+              0.6
+            ],
+            "room_margin": 1,
+            "min_room_size": 4,
+            "corridor_width": 1
+          }
+        }
+      ]
+    }
+  },
+  "cleanup": {
+    "date_utc": "2026-11-22T14:06:15+00:00",
+    "python_version": "3.12.13",
+    "python_implementation": "CPython",
+    "os": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64",
+    "cpu": "Intel64 Family 6 Model 167 Stepping 1, GenuineIntel",
+    "cpu_count": 12,
+    "ram_gb": 31.86,
+    "git_commit": "a53a552d90d79890c2210b9b750187466dc00f4a",
+    "experiment": {
+      "name": "cleanup",
+      "seeds": [
+        0,
+        999
+      ],
+      "n_seeds": 1000,
+      "sizes": [
+        "64x64",
+        "128x128",
+        "256x256"
+      ],
+      "warmup": 20,
+      "generators": [
+        {
+          "algorithm": "ca_cleanup",
+          "config": {
+            "fill_prob": 0.45,
+            "iterations": 5,
+            "wall_threshold": 5
+          }
+        }
+      ]
+    }
+  }
+}

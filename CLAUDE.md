@@ -44,7 +44,9 @@ make            # or: uv run python scripts/run_all.py [test|experiments|analysi
 - New generators: add to `GENERATORS` in `src/pcg/generators/__init__.py`, give the config
   class defaults for every field (needed by `config_from_id`), and add determinism,
   border and dimension tests.
-- `results/` is generated output and is not versioned.
+- `results/raw`, `results/tables` and `results/figures` hold the data of the run reported
+  in the article (2026-11-22, see `results/ENVIRONMENT.md`) and are versioned. Overwrite
+  them only with a deliberate full re-run (`make experiments`), then update the article.
 
 ## Layout
 

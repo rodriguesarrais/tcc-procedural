@@ -75,8 +75,9 @@ CPython 3.12.13, commit `a53a552` for the generators), BSP profile right after o
 machine. The same CA maps had medians 32.76 vs 32.80 ms in main vs sensitivity (0.1%). An
 earlier run that day was discarded as unstable (21%); the article says so in "Ambiente
 experimental". **Timing numbers come only from that desktop run. Do not re-run the
-experiments on another computer** unless the user asks for a full re-run; `results/` is
-not in git, so on another computer the CSVs are absent and must be copied by the user.
+experiments on another computer** unless the user asks for a full re-run. The data of
+that run is versioned in `results/` and its machine is catalogued in
+`results/ENVIRONMENT.md`; the user considers it final for the TCC.
 
 Done in `main.tex`: all numbers recomputed; no `\pendente` left; board-review mandatory
 fixes (Results report only, time claims qualified, conclusion contradiction fixed, seven

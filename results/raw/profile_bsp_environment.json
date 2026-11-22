@@ -1,0 +1,24 @@
+{
+  "date_utc": "2026-11-22T15:54:28+00:00",
+  "python_version": "3.12.13",
+  "python_implementation": "CPython",
+  "os": "Windows-11-10.0.26200-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel64 Family 6 Model 167 Stepping 1, GenuineIntel",
+  "cpu_count": 12,
+  "ram_gb": 31.86,
+  "git_commit": "a53a552d90d79890c2210b9b750187466dc00f4a",
+  "experiment": {
+    "name": "profile_bsp",
+    "seeds": [
+      0,
+      999
+    ],
+    "sizes": [
+      "64",
+      "128",
+      "256"
+    ],
+    "warmup": 20
+  }
+}
