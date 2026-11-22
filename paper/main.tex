@@ -147,7 +147,7 @@ busca em largura, e as diferenças, por testes não paramétricos. Com início e
 vezes mais lento, com tempo linear no número de células, e ocupou de 64\% a
 69\% do interior com chão, contra 31\% a 37\% do BSP. A remoção das regiões
 isoladas levou o CA a 100\% de validade, com acréscimo de 10\% a 20\% no tempo.
-As três hipóteses, deduzidas das propriedades atribuídas aos métodos, foram
+As três hipóteses, ligadas às propriedades atribuídas aos métodos, foram
 confirmadas na configuração padrão, com magnitude e limites medidos: a
 validade do CA depende da probabilidade inicial de parede, e a
 ocupação do BSP, da profundidade da árvore. O BSP é preferível quando conectividade e custo
@@ -179,7 +179,7 @@ produced 100\% valid maps, against 66.4\% to 67.7\% for CA. CA was 36 to 84
 times slower, with time linear in the number of cells, and filled 64\% to 69\%
 of the grid interior with floor, against 31\% to 37\% for BSP. Removing
 isolated regions raised CA validity to 100\%, at a cost of 10\% to 20\% more
-time. All three hypotheses, derived from the properties attributed to each method,
+time. All three hypotheses, linked to the properties attributed to each method,
 were confirmed for the default configuration, with their magnitude and limits
 measured: CA validity depends on the initial wall probability,
 and BSP floor coverage on tree depth. BSP is preferable when connectivity and
@@ -532,11 +532,11 @@ Durante as execuções, a máquina ficou dedicada aos experimentos, sem uso
 interativo e com o plano de energia de alto desempenho do sistema
 operacional; a carga do processador antes do início estava abaixo de 5\%.
 Uma execução anterior, feita no mesmo dia com outros processos em atividade
-na máquina, foi descartada por instabilidade: o mesmo conjunto de mapas
-apresentou medianas de tempo 21\% diferentes entre o experimento principal e
-o de sensibilidade. Na execução reportada, essa diferença foi de 0,1\%
-(32,76~ms e 32,80~ms para os mapas de $128 \times 128$ das sementes 0 a 499
-na configuração padrão do CA). Como o CA e o CA com limpeza são medidos em
+na máquina, foi descartada por instabilidade: a mediana do tempo do mesmo conjunto de
+mapas foi 23\% maior no experimento de sensibilidade do que no principal
+(48,4~ms e 39,4~ms). Na execução reportada, essa diferença foi de 0,1\%
+(32,80~ms e 32,76~ms). Em ambos os casos, os mapas são os de
+$128 \times 128$ das sementes 0 a 499 na configuração padrão do CA. Como o CA e o CA com limpeza são medidos em
 execuções separadas, essa concordância entre execuções é o que permite
 comparar seus tempos.
 
@@ -873,8 +873,8 @@ $P_{\mathrm{ini}}$. Um beco sem saída é uma célula de chão com exatamente um
 vizinha de chão.
 
 A regra de início e fim em cantos opostos pode penalizar o CA mais do que
-pontos escolhidos ao acaso, porque os bolsões isolados do CA tendem a ficar
-junto aos cantos. Para medir a conectividade sem depender dessa regra, usa-se
+pontos escolhidos ao acaso, caso os bolsões isolados do CA fiquem com mais
+frequência junto aos cantos. Para medir a conectividade sem depender dessa regra, usa-se
 a conectividade entre pares de células, definida como a probabilidade de que
 duas células de chão sorteadas ao acaso, com reposição, pertençam à mesma
 região conexa:
@@ -1010,9 +1010,9 @@ foi maior que o maior tempo do BSP, o que resulta em delta de Cliff igual a
 	\fonte{Elaborado pelo autor (2026).}
 \end{table}
 
-O desvio-padrão ficou entre 3\% e 15\% da média, e os valores relativos mais
-altos ocorreram nos grupos de menor tempo. A dispersão decorre de poucas
-medições discrepantes, todas acima da mediana: em todos os grupos, o intervalo
+O desvio-padrão ficou entre 3\% e 15\% da média, e o valor relativo mais
+alto ocorreu no grupo de menor tempo, o BSP em $64 \times 64$. A dispersão
+decorre de medições discrepantes, em sua maioria acima da mediana: em todos os grupos, o intervalo
 interquartil foi menor que o desvio-padrão, e a mediana ficou abaixo da média.
 O maior desvio-padrão, de 5,7~ms, ocorreu no CA com limpeza em
 $256 \times 256$, com intervalo interquartil de 3,1~ms.
@@ -1046,8 +1046,9 @@ folhas, e o trabalho de construção quase não muda. A escavação respondeu po
 56\%, 62\% e 78\% do tempo nas três dimensões. O tempo total medido no
 perfil (0,24, 0,85 e 1,57~ms) ficou a menos de 3\% das médias da
 Tabela~\ref{tab:tempo}. De $128 \times 128$ para
-$256 \times 256$, o número de células escritas aumentou 3,2 vezes, mas o
-número de linhas de retângulo escavadas aumentou apenas 1,9 vez. Nesse mesmo intervalo, o número de células de chão
+$256 \times 256$, o tempo de escavação aumentou 2,3 vezes, o número de
+células escritas, 3,2 vezes, e o número de linhas de retângulo escavadas,
+apenas 1,9 vez. Nesse mesmo intervalo, o número de células de chão
 aumentou cerca de 3,4 vezes.
 
 \subsection{Validade e conectividade}
@@ -1119,7 +1120,7 @@ do BSP. A distribuição dessa proporção é mostrada na
 Figura~\ref{fig:chao}: os histogramas dos dois algoritmos não se sobrepõem
 em nenhuma dimensão (delta de Cliff igual a 1). Com o aumento da grade, a
 proporção de chão do CA subiu de 0,642 para 0,694, e seu desvio-padrão caiu
-de 0,034 para 0,008, enquanto a do BSP caiu
+de 0,033 para 0,008, enquanto a do BSP caiu
 de 0,368 para 0,309, com a maior queda entre $128 \times 128$ e
 $256 \times 256$. Na comparação pareada, a limpeza reduziu a proporção de chão
 do CA em todos os mapas que tinham mais de uma região (802, 976 e 1.000 mapas
@@ -1169,7 +1170,7 @@ de $128 \times 128$ foi chão ao longo dos mil mapas de cada algoritmo. O CA
 apresenta frequência homogênea em todo o interior, com redução apenas na
 faixa junto à borda. O BSP apresenta um padrão reticulado, com frequências
 mais altas próximas às bordas e aos cantos e faixas de frequência mais baixa
-nas posições onde os primeiros cortes da árvore tendem a ocorrer.
+entre elas.
 
 \begin{figure}[htbp]
 	\centering
@@ -1231,14 +1232,10 @@ proporção de chão variou de 0,306 a 0,460, e o tempo médio, de 0,39~ms a
 nos casos em que os mapas coincidem, descritos a seguir. A configuração com
 $L_{\min} = 6$ e $d_{\max} = 8$ teve a maior proporção de chão (0,460) e o
 menor coeficiente de variação espacial entre as do BSP (0,266), abaixo do CA
-na configuração padrão (0,354). Duas regiões
-da grade de parâmetros produziram resultados idênticos. Com
-$d_{\max} = 4$, os três valores de $L_{\min}$ geraram os mesmos mapas: com
-no máximo 16 folhas em uma grade de $128 \times 128$, os nós nunca chegam a
-dimensões em que $L_{\min}$ limite o corte, e a sequência de sorteios é a
-mesma. Com $L_{\min} = 16$, as profundidades 6 e 8 também coincidiram: em
-todas as 500 sementes a árvore parou na profundidade 6, porque os nós desse
-nível já não comportam um corte que preserve $L_{\min}$ nos dois filhos.
+na configuração padrão (0,353). Duas regiões
+da grade de parâmetros produziram resultados idênticos: com
+$d_{\max} = 4$, os três valores de $L_{\min}$ geraram os mesmos mapas, e com
+$L_{\min} = 16$ as profundidades 6 e 8 também coincidiram.
 
 \begin{table}[htbp]
 	\centering
@@ -1308,9 +1305,12 @@ total do mapa. O número de regiões cresceu com a área, mas as regiões
 adicionais são pequenas e, na maior parte dos casos, não contêm os pontos de
 início e fim.
 
-A taxa de validade, no entanto, depende da regra de início e fim. Como os
-pontos ficam nos cantos, onde os bolsões isolados do CA se concentram, a regra
-penaliza o CA mais do que uma escolha aleatória de pontos o faria. A
+A taxa de validade, no entanto, depende da regra de início e fim. Com a regra
+dos cantos, cerca de um terço dos mapas do CA foi inválido; entre pares de
+células sorteadas, apenas 1\% a 6\% ficaram desconectados. A diferença indica
+que as células de chão junto aos cantos caem em regiões isoladas com mais
+frequência do que células quaisquer, e que a regra penaliza o CA mais do que
+uma escolha aleatória de pontos o faria. A
 conectividade entre pares de células, que não usa essa regra, mostra que a
 conclusão de H1 se mantém, mas que a distância entre os algoritmos é menor do
 que a taxa de validade sugere: com pontos de início e fim sorteados entre as
@@ -1359,7 +1359,7 @@ O BSP cresceu menos que o número de células na faixa testada, com parâmetros
 fixos. O perfil da Subseção~\ref{subsec:res-perfil} indica a causa: o custo
 tem uma parte de construção que, com a profundidade máxima fixa, quase não
 muda entre $128 \times 128$ e $256 \times 256$, e uma parte de escavação que
-cresce menos que as células escritas, porque o custo fixo por linha de
+cresce menos que as células escritas (2,3 contra 3,2 vezes), porque o custo fixo por linha de
 retângulo passa a ser diluído em salas mais largas. A combinação dessas partes
 explica por que o tempo aumentou apenas 1,8 vez entre as duas maiores
 dimensões, enquanto o número de células de chão aumentou cerca de 3,4 vezes.
@@ -1409,10 +1409,22 @@ em $256 \times 256$ a proporção de chão caiu para 0,309 e o coeficiente de
 variação espacial subiu para 1,124. No experimento de sensibilidade, a
 configuração com $L_{\min} = 6$ e $d_{\max} = 8$ elevou a proporção de chão
 do BSP para 0,460 e reduziu o coeficiente de variação para 0,266, valor menor
-que o do CA na mesma dimensão (0,354). A distribuição mais concentrada do BSP
+que o do CA na configuração padrão do mesmo experimento (0,353). A
+distribuição mais concentrada do BSP
 na configuração padrão é, portanto, efeito da calibração e não uma
 propriedade necessária do método. O mesmo não vale para a proporção de chão:
 nenhuma configuração do BSP se aproximou da ocupação do CA com $p \leq 0{,}45$.
+
+O experimento de sensibilidade também mostra limites do controle por
+parâmetros no BSP. Com $d_{\max} = 4$, a árvore tem no máximo 16 folhas em uma
+grade de $128 \times 128$, e os nós nunca chegam a dimensões em que $L_{\min}$
+limite o corte; por isso, a sequência de sorteios e os mapas são os mesmos
+para os três valores de $L_{\min}$. Com $L_{\min} = 16$, os nós de
+profundidade 6 já não comportam um corte que preserve $L_{\min}$ nos dois
+filhos, e a profundidade 8 produz os mesmos mapas que a 6. A estrutura da
+árvore também explica o padrão reticulado da Figura~\ref{fig:densidade}: as
+faixas de frequência mais baixa ficam nas posições onde os primeiros cortes
+tendem a ocorrer.
 
 As métricas de caminho mostram um aspecto que a proporção de chão não
 captura. O comprimento do caminho entre início e fim foi semelhante nos dois
@@ -1492,7 +1504,7 @@ Em três pontos, os resultados qualificam os quadros. Primeiro, o custo baixo
 atribuído ao CA vale em termos absolutos para mapas pequenos
 (Subseção~\ref{subsec:disc-h2}), mas, em comparação com o BSP, o CA foi de 36
 a 84 vezes mais lento na configuração padrão, e a diferença cresceu com a
-área, com os parâmetros do BSP fixos. Segundo, as dificuldades em mapas maiores, que o quadro associa a
+área, na faixa testada e com os parâmetros do BSP fixos. Segundo, as dificuldades em mapas maiores, que o quadro associa a
 cavernas desconectadas, aparecem no número de regiões, que cresceu com a
 área, mas não na validade, que não variou com a dimensão, nem na conectividade
 entre pares, que aumentou de 93,9\% para 98,6\%. Terceiro, o quadro do
@@ -1569,7 +1581,8 @@ magnitudes e nas condições registradas na coluna de evidência.
 
 Os resultados de H1, H2 e H3 descrevem uma escolha entre garantia estrutural
 e aparência. O BSP entrega conectividade garantida, tempo baixo com
-crescimento menor que o linear na faixa testada e nenhum beco sem saída, ao
+crescimento menor que o linear na faixa testada, com parâmetros fixos, e
+nenhum beco sem saída, ao
 custo de um traçado regular de salas e corredores, visível no padrão
 reticulado da Figura~\ref{fig:densidade}, e de menor ocupação do espaço. O CA
 entrega espaços orgânicos, ocupação alta e distribuição homogênea, ao custo de
@@ -1627,8 +1640,8 @@ experimentos, com critério de validade comum e tratamento estatístico por
 testes não paramétricos, pareados quando as amostras compartilhavam a semente,
 e tamanhos de efeito.
 
-As três hipóteses, deduzidas das propriedades que a literatura atribui aos
-dois métodos, foram confirmadas na configuração padrão, com magnitude e
+As três hipóteses, deduzidas do funcionamento dos algoritmos e ligadas às
+propriedades que a literatura atribui aos dois métodos, foram confirmadas na configuração padrão, com magnitude e
 limites medidos. O BSP produziu
 100\% de mapas válidos, contra cerca de 67\% do CA sem pós-processamento,
 confirmando H1; pela probabilidade de conexão entre pares de células, que

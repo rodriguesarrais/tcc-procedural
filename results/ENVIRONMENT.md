@@ -79,8 +79,9 @@ The BSP profile totals (0.24, 0.85, 1.57 ms) are within 3% of the main-experimen
 ## Discarded run (`results/archive/run_2026-11-22_noisy/`)
 
 A run earlier the same day (13:53–14:13 UTC) overlapped other activity on the machine,
-including test suites started during it. The same maps had medians 21% apart between
-the main and sensitivity experiments (CA 128×128: 39.4 vs 48.4 ms), so it was discarded.
+including test suites started during it. The median time of the same maps was 23%
+higher in the sensitivity experiment than in the main one (CA 128×128, seeds 0–499:
+48.4 vs 39.4 ms), so it was discarded.
 It is kept only as evidence for that statement in the article ("Ambiente experimental").
 An even earlier run (13:31–13:50 UTC) was overwritten by it and is not available.
 
