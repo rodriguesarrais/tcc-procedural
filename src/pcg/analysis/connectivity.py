@@ -142,3 +142,16 @@ def components(grid: Grid) -> list[list[Point]]:
         if label >= 0:
             out[label].append((i % w, i // w))
     return out
+
+
+def pair_connectivity(sizes: list[int]) -> float:
+    """P_par = sum(a_k^2) / |F|^2: chance that two floor cells drawn with
+    replacement lie in the same component. NaN when there is no floor."""
+    total = 0
+    squares = 0
+    for a in sizes:
+        total += a
+        squares += a * a
+    if total == 0:
+        return float("nan")
+    return squares / (total * total)

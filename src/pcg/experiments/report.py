@@ -14,7 +14,6 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from itertools import combinations
 from pathlib import Path
 
 import matplotlib
@@ -134,6 +133,11 @@ TEST_METRICS = SUMMARY_METRICS + [
     "dead_ends",
     "path_straightness",
 ]
+
+# Independent samples: Mann-Whitney + Cliff's delta, Fisher for validity.
+INDEPENDENT_PAIRS: tuple[tuple[str, str], ...] = (("ca", "bsp"), ("ca_cleanup", "bsp"))
+# Same seeds, same CA run before cleanup: Wilcoxon signed-rank, exact McNemar.
+PAIRED_PAIRS: tuple[tuple[str, str], ...] = (("ca", "ca_cleanup"),)
 
 
 def apply_style() -> None:
@@ -310,11 +314,20 @@ def validity_table(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def comparison_tests(df: pd.DataFrame, metrics: Sequence[str] = TEST_METRICS) -> pd.DataFrame:
-    """Mann-Whitney U + Cliff's delta for every metric, size and algorithm pair."""
+def present_pairs(df: pd.DataFrame, pairs: Sequence[tuple[str, str]]) -> list[tuple[str, str]]:
+    algos = set(df["algorithm"])
+    return [(a, b) for a, b in pairs if a in algos and b in algos]
+
+
+def comparison_tests(
+    df: pd.DataFrame,
+    metrics: Sequence[str] = TEST_METRICS,
+    pairs: Sequence[tuple[str, str]] = INDEPENDENT_PAIRS,
+) -> pd.DataFrame:
+    """Mann-Whitney U + Cliff's delta per metric, size and independent pair (one Holm family)."""
     rows = []
     for size in ordered_sizes(df):
-        for a, b in combinations(ordered_algorithms(df), 2):
+        for a, b in present_pairs(df, pairs):
             for metric in metrics:
                 x = df.loc[(df["algorithm"] == a) & (df["size"] == size), metric].dropna().to_numpy(float)
                 y = df.loc[(df["algorithm"] == b) & (df["size"] == size), metric].dropna().to_numpy(float)
@@ -346,11 +359,11 @@ def comparison_tests(df: pd.DataFrame, metrics: Sequence[str] = TEST_METRICS) ->
     return out
 
 
-def validity_tests(df: pd.DataFrame) -> pd.DataFrame:
-    """Fisher's exact test on the 2x2 valid/invalid table of every algorithm pair."""
+def validity_tests(df: pd.DataFrame, pairs: Sequence[tuple[str, str]] = INDEPENDENT_PAIRS) -> pd.DataFrame:
+    """Fisher's exact test on the 2x2 valid/invalid table of each independent pair (one Holm family)."""
     rows = []
     for size in ordered_sizes(df):
-        for a, b in combinations(ordered_algorithms(df), 2):
+        for a, b in present_pairs(df, pairs):
             sa = df[(df["algorithm"] == a) & (df["size"] == size)]
             sb = df[(df["algorithm"] == b) & (df["size"] == size)]
             if sa.empty or sb.empty:
@@ -369,6 +382,98 @@ def validity_tests(df: pd.DataFrame) -> pd.DataFrame:
                 "rate_diff": va / len(sa) - vb / len(sb),
                 "odds_ratio": float(res.statistic),
                 "p_value": float(res.pvalue),
+            })
+    out = pd.DataFrame(rows)
+    if not out.empty:
+        out["p_holm"] = holm(out["p_value"].tolist())
+    return out
+
+
+def paired_by_seed(df: pd.DataFrame, a: str, b: str, size: str, columns: Sequence[str]) -> pd.DataFrame:
+    """Rows of ``a`` and ``b`` at ``size`` joined on the seed (suffixes ``_a`` and ``_b``)."""
+    cols = ["seed", *columns]
+    sa = df.loc[(df["algorithm"] == a) & (df["size"] == size), cols]
+    sb = df.loc[(df["algorithm"] == b) & (df["size"] == size), cols]
+    if sa["seed"].duplicated().any() or sb["seed"].duplicated().any():
+        raise ValueError(f"duplicate seeds for {a}/{b} at {size}")
+    return sa.merge(sb, on="seed", suffixes=("_a", "_b"))
+
+
+def wilcoxon_paired_tests(
+    df: pd.DataFrame,
+    metrics: Sequence[str] = TEST_METRICS,
+    pairs: Sequence[tuple[str, str]] = PAIRED_PAIRS,
+) -> pd.DataFrame:
+    """Two-sided Wilcoxon signed-rank test per metric and size on seed-paired samples.
+
+    Differences are ``b - a`` (cleanup minus CA); zero differences are dropped. The
+    effect size is Kerby's matched-pairs rank-biserial r = (S+ - S-) / (S+ + S-).
+    Path metrics are NaN on invalid maps, so only seeds valid in both are compared.
+    """
+    rows = []
+    for size in ordered_sizes(df):
+        for a, b in present_pairs(df, pairs):
+            for metric in metrics:
+                joined = paired_by_seed(df, a, b, size, [metric]).dropna()
+                if joined.empty:
+                    continue
+                d = (joined[f"{metric}_b"] - joined[f"{metric}_a"]).to_numpy(float)
+                nz = d[d != 0]
+                if len(nz) == 0:
+                    stat, p, s_pos, s_neg, r = math.nan, 1.0, 0.0, 0.0, math.nan
+                else:
+                    ranks = stats.rankdata(np.abs(nz))
+                    s_pos, s_neg = float(ranks[nz > 0].sum()), float(ranks[nz < 0].sum())
+                    r = (s_pos - s_neg) / (s_pos + s_neg)
+                    res = stats.wilcoxon(nz, alternative="two-sided")
+                    stat, p = float(res.statistic), float(res.pvalue)
+                rows.append({
+                    "size": size,
+                    "algorithm_a": a,
+                    "algorithm_b": b,
+                    "metric": metric,
+                    "n_pairs": len(d),
+                    "n_nonzero": len(nz),
+                    "n_positive": int((nz > 0).sum()),
+                    "n_negative": int((nz < 0).sum()),
+                    "median_a": float(joined[f"{metric}_a"].median()),
+                    "median_b": float(joined[f"{metric}_b"].median()),
+                    "median_diff": float(np.median(d)),
+                    "w_statistic": stat,
+                    "s_plus": s_pos,
+                    "s_minus": s_neg,
+                    "r": r,
+                    "effect": cliffs_magnitude(r),
+                    "p_value": p,
+                })
+    out = pd.DataFrame(rows)
+    if not out.empty:
+        out["p_holm"] = holm(out["p_value"].tolist())
+    return out
+
+
+def mcnemar_validity_tests(df: pd.DataFrame, pairs: Sequence[tuple[str, str]] = PAIRED_PAIRS) -> pd.DataFrame:
+    """Exact McNemar test (binomial on the discordant pairs) for seed-paired validity."""
+    rows = []
+    for size in ordered_sizes(df):
+        for a, b in present_pairs(df, pairs):
+            joined = paired_by_seed(df, a, b, size, ["valid"])
+            if joined.empty:
+                continue
+            va, vb = joined["valid_a"].astype(bool), joined["valid_b"].astype(bool)
+            only_a, only_b = int((va & ~vb).sum()), int((~va & vb).sum())
+            discordant = only_a + only_b
+            p = float(stats.binomtest(min(only_a, only_b), discordant, 0.5).pvalue) if discordant else 1.0
+            rows.append({
+                "size": size,
+                "algorithm_a": a,
+                "algorithm_b": b,
+                "n_pairs": len(joined),
+                "both_valid": int((va & vb).sum()),
+                "both_invalid": int((~va & ~vb).sum()),
+                "only_a_valid": only_a,
+                "only_b_valid": only_b,
+                "p_value": p,
             })
     out = pd.DataFrame(rows)
     if not out.empty:
@@ -790,6 +895,8 @@ def build_report(
         written += export_table(validity_table(comparison), tabs, "validity")
         written += export_table(comparison_tests(comparison), tabs, "tests_mann_whitney")
         written += export_table(validity_tests(comparison), tabs, "tests_fisher_validity")
+        written += export_table(wilcoxon_paired_tests(comparison), tabs, "tests_wilcoxon_paired")
+        written += export_table(mcnemar_validity_tests(comparison), tabs, "tests_mcnemar_validity")
 
         if log:
             log("figures 1-4: time, scaling, validity, floor_ratio")
