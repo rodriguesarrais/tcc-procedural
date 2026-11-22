@@ -135,15 +135,14 @@
 %RESUMO-INICIO
 Entre os métodos construtivos de geração procedural de masmorras
 bidimensionais, o Autômato Celular (CA) e o \textit{Binary Space Partitioning} (BSP) são dois dos
-mais difundidos, mas suas diferenças costumam ser descritas de forma
-qualitativa. Este trabalho compara os dois quanto ao tempo de geração, à
+mais difundidos, mas suas diferenças costumam ser descritas
+qualitativamente. Este trabalho compara os dois quanto ao tempo de geração, à
 conectividade entre início e fim e à distribuição do espaço navegável. Os
 geradores foram implementados em Python puro, sobre a mesma estrutura de grade,
-e avaliados com 1.000 sementes em grades de $64 \times 64$, $128 \times 128$ e
+e avaliados com 1.000 sementes em três grades, de $64 \times 64$ a
 $256 \times 256$ células, com um experimento de sensibilidade a parâmetros e
 uma variante do CA que remove regiões isoladas. A validade foi verificada por
-busca em largura, e as diferenças foram testadas com Mann-Whitney, Fisher,
-Wilcoxon pareado e McNemar. Com início e fim em cantos opostos, o BSP produziu
+busca em largura, e as diferenças, por testes não paramétricos. Com início e fim em cantos opostos, o BSP produziu
 100\% de mapas válidos, contra 66,4\% a 67,7\% do CA. O CA foi de 36 a 84
 vezes mais lento, com tempo linear no número de células, e ocupou de 64\% a
 69\% do interior com chão, contra 31\% a 37\% do BSP. A remoção das regiões
@@ -168,15 +167,14 @@ são prioritários; o CA com limpeza, quando se deseja aparência de caverna.
 Among the constructive methods for the procedural generation of
 two-dimensional dungeons,
 Cellular Automata (CA) and Binary Space Partitioning (BSP) are two of the most
-widespread, but their differences are usually described in qualitative terms.
+widespread, but their differences are usually described qualitatively.
 This work compares both with respect to generation time, connectivity between
 a start and an end point, and the distribution of walkable space. The
 generators were implemented in pure Python on the same grid structure and
-evaluated with 1,000 seeds on grids of $64 \times 64$, $128 \times 128$ and
+evaluated with 1,000 seeds on three grids, from $64 \times 64$ to
 $256 \times 256$ cells, with a parameter sensitivity experiment and a CA
 variant that removes isolated regions. Validity was checked with breadth-first
-search, and differences were tested with Mann-Whitney, Fisher, paired
-Wilcoxon and McNemar tests. With start and end in opposite corners, BSP
+search, and differences with nonparametric tests. With start and end in opposite corners, BSP
 produced 100\% valid maps, against 66.4\% to 67.7\% for CA. CA was 36 to 84
 times slower, with time linear in the number of cells, and filled 64\% to 69\%
 of the grid interior with floor, against 31\% to 37\% for BSP. Removing
@@ -1522,7 +1520,7 @@ magnitudes e nas condições registradas na coluna de evidência.
 	\caption{Verificação das propriedades atribuídas ao CA e ao BSP}
 	\label{qua:verificacao}
 	\small
-	\begin{tabular}{|p{0.32\textwidth}|p{0.43\textwidth}|p{0.15\textwidth}|}
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{0.32\textwidth}|>{\raggedright\arraybackslash}p{0.43\textwidth}|>{\raggedright\arraybackslash}p{0.15\textwidth}|}
 		\hline
 		\textbf{Propriedade (fonte)} & \textbf{Evidência neste trabalho} & \textbf{Veredito} \\
 		\hline

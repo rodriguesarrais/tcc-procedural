@@ -13,6 +13,7 @@ uv run python scripts/run_experiments.py --experiment main|sensitivity|cleanup|a
 uv run python scripts/make_figures.py [--lang en]
 uv run python scripts/export_samples.py --n 4 --size 128
 uv run python -m pcg.render.viewer
+make            # or: uv run python scripts/run_all.py [test|experiments|analysis|paper|all]
 ```
 
 ## Rules that protect the validity of the experiment

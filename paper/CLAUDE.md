@@ -82,7 +82,10 @@ Done in `main.tex`: all numbers recomputed; no `\pendente` left; board-review ma
 fixes (Results report only, time claims qualified, conclusion contradiction fixed, seven
 limitations, sensitivity table, parameter and Holm justification); verification framing
 (Introdução paragraph, Caracterização, subsection "Síntese da verificação" with Quadro 1:
-5 confirmed, 1 compatible, 2 qualified, 1 not observed). Resumo 246 words, abstract 239.
+5 confirmed, 1 compatible, 2 qualified, 1 not observed). Resumo 246 words, abstract 234 (counted
+as in the PDF, where "64 × 64" is three words; `scripts/run_all.py paper` checks this).
+`make` (or `uv run python scripts/run_all.py`) runs the tests and compiles and checks the
+article without touching the timing data.
 Compiles with tectonic: 32 pages, no undefined references.
 
 Still open (user):

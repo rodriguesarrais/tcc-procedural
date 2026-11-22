@@ -32,6 +32,26 @@ Without uv: `python -m venv .venv`, activate it, then `pip install -e . pytest`.
 
 ## Reproducing the experiments
 
+### One command
+
+`scripts/run_all.py` runs the pipeline in order; the `Makefile` wraps it (use
+`uv run python scripts/run_all.py <steps>` where `make` is not installed).
+
+| Command | What it does |
+|---|---|
+| `make` | `uv sync`, tests, then compiles and checks the article (no new timings) |
+| `make test` | pytest |
+| `make experiments` | timed experiments (main, sensitivity, cleanup), BSP profile and a timing stability check. Overwrites `results/raw`; run on an idle machine |
+| `make analysis` | tables, figures and pair connectivity from `results/raw` (pair connectivity is slow) |
+| `make paper` | copies figures to `paper/imagens`, compiles with tectonic (skipped if not installed), checks that no `\pendente` is left, resumo/abstract have at most 250 words and there are no undefined references |
+| `make all` | all of the above, in order |
+
+The stability check compares the same maps (CA and BSP, 128x128, seeds 0-499, default
+configs) in the main and sensitivity experiments and flags a difference above 2% between
+their median times.
+
+### Individual steps
+
 Every step is a single command. Outputs go to `results/` (ignored by git; everything
 there is regenerated from the seeds).
 
