@@ -1,0 +1,1675 @@
+% ============================================================================
+% TCC iCEV 2026.2 — Comparação entre Autômatos Celulares e BSP (fases 2D)
+% Artigo científico em abnTeX2. Compilar com pdflatex + bibtex.
+% ============================================================================
+
+\documentclass[
+	article,
+	12pt,
+	oneside,
+	a4paper,
+	section=TITLE,
+	english,
+	brazil,
+	sumario=tradicional
+	]{abntex2}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{indentfirst}
+\usepackage{color}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{microtype}
+
+\usepackage{mathptmx}
+
+\renewcommand{\ABNTEXsectionfont}{\rmfamily\bfseries}
+\renewcommand{\ABNTEXsectionfontsize}{\fontsize{18}{21.6}\selectfont}
+
+\usepackage[alf]{abntex2cite}
+\usepackage{xstring}
+
+% Quadro (ABNT): defined only if this abnTeX2 version lacks it.
+\makeatletter
+\@ifundefined{quadro}{\newfloat{quadro}{loq}{Quadro}}{}
+\makeatother
+
+% Citações no formato da NBR 10520:2023: sobrenome com inicial maiúscula
+% também dentro dos parênteses, autores separados por ponto e vírgula.
+\makeatletter
+\let\ABNToriginalrefinfo\abntrefinfo
+\renewcommand{\abntrefinfo}[3]{%
+	\StrSubstitute{#1}{, }{; }[\ABNTcitetmpA]%
+	\StrSubstitute{\ABNTcitetmpA}{ e }{; }[\ABNTcitetmpB]%
+	\def\ABNTcitetmpC{\ABNToriginalrefinfo{#1}}%
+	\expandafter\ABNTcitetmpC\expandafter{\ABNTcitetmpB}{#3}}
+\makeatother
+
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+% Marcador de item que depende de dado ainda não gerado. Procure por
+% "pendente" no texto antes de entregar; deve ficar zero ocorrências.
+\newcommand{\pendente}[1]{\textcolor{red}{[PENDENTE: #1]}}
+
+% Endereço público do repositório com código, sementes e dados brutos.
+\newcommand{\urlrepositorio}{\url{https://github.com/rodriguesarrais/tcc-procedural}}
+
+
+\newcommand{\logoicevheader}{\includegraphics[height=1.9cm]{imagens/logo-icev}}
+
+\makepagestyle{icevpretextual}
+\makeoddhead{icevpretextual}{}{\logoicevheader}{}
+
+\makepagestyle{icevheadings}
+\makeoddhead{icevheadings}{}{\logoicevheader}{}
+\makeoddfoot{icevheadings}{}{\thepage}{}
+
+\setlength{\headheight}{2.0cm}
+\setlength{\headsep}{0.5cm}
+\checkandfixthelayout
+
+\providecommand{\imprimirsubtitulo}{}
+\newcommand{\subtitulo}[1]{\renewcommand{\imprimirsubtitulo}{#1}}
+
+\titulo{Comparação entre Autômatos Celulares e BSP aplicados à geração procedural de fases 2D}
+\autor{Eric Rodrigues Arrais \\ Orientador: Samuel Vinícius Pereira de Oliveira}
+\local{Teresina -- PI}
+\data{2026}
+
+\renewcommand{\maketitle}{%
+	\thispagestyle{icevpretextual}
+	\begin{center}
+		{\fontsize{18}{21.6}\selectfont\bfseries\MakeUppercase{\imprimirtitulo}\par}
+		{\fontsize{18}{21.6}\selectfont\imprimirsubtitulo\par}
+	\end{center}
+	\vspace{2cm}
+	\begin{flushright}
+		\fontsize{14}{16.8}\selectfont\imprimirautor
+	\end{flushright}
+	\vspace{2.5cm}
+}
+
+\renewenvironment{resumoumacoluna}[1][\resumoname]{%
+	\PRIVATEbookmarkthis{#1}%
+	\parindent0pt\relax
+	\noindent\textbf{#1:}\par
+	\vspace{12pt}
+}{%
+	\par
+	\PRIVATEclearpageifneeded
+}
+
+\definecolor{blue}{RGB}{41,5,195}
+\makeatletter
+\hypersetup{
+		pdftitle={\@title},
+		pdfauthor={\@author},
+		pdfsubject={Artigo científico},
+		pdfcreator={LaTeX with abnTeX2},
+		pdfkeywords={icev}{artigo}{cientifico},
+		colorlinks=true,
+		linkcolor=blue,
+		citecolor=blue,
+		filecolor=magenta,
+		urlcolor=blue,
+		bookmarksdepth=4
+}
+\makeatother
+
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+
+\makeindex
+
+\begin{document}
+
+\selectlanguage{brazil}
+\frenchspacing
+\pagestyle{icevpretextual}
+
+\maketitle
+
+% Resumo: parágrafo único, no máximo 250 palavras (limite pedido pelo orientador).
+\begin{resumoumacoluna}
+%RESUMO-INICIO
+Entre os métodos construtivos de geração procedural de masmorras
+bidimensionais, o Autômato Celular (CA) e o \textit{Binary Space Partitioning} (BSP) são dois dos
+mais difundidos, mas suas diferenças costumam ser descritas de forma
+qualitativa. Este trabalho compara os dois quanto ao tempo de geração, à
+conectividade entre início e fim e à distribuição do espaço navegável. Os
+geradores foram implementados em Python puro, sobre a mesma estrutura de grade,
+e avaliados com 1.000 sementes em grades de $64 \times 64$, $128 \times 128$ e
+$256 \times 256$ células, com um experimento de sensibilidade a parâmetros e
+uma variante do CA que remove regiões isoladas. A validade foi verificada por
+busca em largura, e as diferenças foram testadas com Mann-Whitney, Fisher,
+Wilcoxon pareado e McNemar. Com início e fim em cantos opostos, o BSP produziu
+100\% de mapas válidos, contra 66,4\% a 67,7\% do CA. O CA foi de 36 a 84
+vezes mais lento, com tempo linear no número de células, e ocupou de 64\% a
+69\% do interior com chão, contra 31\% a 37\% do BSP. A remoção das regiões
+isoladas levou o CA a 100\% de validade, com acréscimo de 10\% a 20\% no tempo.
+As três hipóteses, deduzidas das propriedades atribuídas aos métodos, foram
+confirmadas na configuração padrão, com magnitude e limites medidos: a
+validade do CA depende da probabilidade inicial de parede, e a
+ocupação do BSP, da profundidade da árvore. O BSP é preferível quando conectividade e custo
+são prioritários; o CA com limpeza, quando se deseja aparência de caverna.
+%RESUMO-FIM
+
+\vspace{\onelineskip}
+\noindent
+\textbf{Palavras-chave:} \textit{geração procedural de conteúdo}. \textit{autômatos celulares}. \textit{particionamento binário do espaço}.
+\end{resumoumacoluna}
+
+% Abstract: versão do resumo em inglês, também com no máximo 250 palavras.
+\renewcommand{\resumoname}{Abstract}
+\begin{resumoumacoluna}
+\begin{otherlanguage*}{english}
+%ABSTRACT-INICIO
+Among the constructive methods for the procedural generation of
+two-dimensional dungeons,
+Cellular Automata (CA) and Binary Space Partitioning (BSP) are two of the most
+widespread, but their differences are usually described in qualitative terms.
+This work compares both with respect to generation time, connectivity between
+a start and an end point, and the distribution of walkable space. The
+generators were implemented in pure Python on the same grid structure and
+evaluated with 1,000 seeds on grids of $64 \times 64$, $128 \times 128$ and
+$256 \times 256$ cells, with a parameter sensitivity experiment and a CA
+variant that removes isolated regions. Validity was checked with breadth-first
+search, and differences were tested with Mann-Whitney, Fisher, paired
+Wilcoxon and McNemar tests. With start and end in opposite corners, BSP
+produced 100\% valid maps, against 66.4\% to 67.7\% for CA. CA was 36 to 84
+times slower, with time linear in the number of cells, and filled 64\% to 69\%
+of the grid interior with floor, against 31\% to 37\% for BSP. Removing
+isolated regions raised CA validity to 100\%, at a cost of 10\% to 20\% more
+time. All three hypotheses, derived from the properties attributed to each method,
+were confirmed for the default configuration, with their magnitude and limits
+measured: CA validity depends on the initial wall probability,
+and BSP floor coverage on tree depth. BSP is preferable when connectivity and
+cost are the priority; CA with cleanup is preferable when a cave-like look is
+desired.
+%ABSTRACT-FIM
+
+\vspace{\onelineskip}
+\noindent
+\textbf{Keywords:} \textit{procedural content generation}. \textit{cellular automata}. \textit{binary space partitioning}.
+\end{otherlanguage*}
+\end{resumoumacoluna}
+
+\textual
+\pagestyle{icevheadings}
+
+\section{Introdução}
+\label{sec:introducao}
+
+Jogos digitais dependem de grande volume de conteúdo: mapas, fases, itens,
+personagens e regras. Produzir esse conteúdo manualmente tem custo alto e
+limita a variedade que um jogo oferece a cada nova partida. A geração
+procedural de conteúdo (PCG, do inglês \textit{procedural content generation})
+trata desse problema por meio de algoritmos que criam conteúdo com
+participação humana limitada ou indireta
+\cite{shaker2016,togelius2011}. O levantamento de \citeonline{hendrikx2013}
+mostra que a técnica é aplicada a quase todos os tipos de conteúdo de um jogo,
+do terreno e da vegetação até a estrutura de fases e o enredo.
+
+Um dos usos mais antigos e frequentes da PCG é a geração de masmorras
+(\textit{dungeons}): ambientes fechados, formados por áreas navegáveis e
+paredes, que o jogador percorre de um ponto de entrada até um objetivo. Nos
+jogos do gênero \textit{roguelike}, cada partida começa em um mapa novo, e a
+qualidade do gerador afeta diretamente a jogabilidade. Um mapa em que a saída
+não pode ser alcançada a partir da entrada é inútil para o jogador, e um
+gerador lento demais atrasa o carregamento da partida
+\cite{vanderlinden2014}.
+
+Entre os métodos construtivos de geração de masmorras, dois dos mais
+difundidos são o Autômato Celular (CA, do inglês \textit{cellular automaton})
+e o \textit{Binary Space Partitioning} (BSP) \cite{shaker2016}. O CA parte de
+uma grade preenchida aleatoriamente e aplica uma regra local de vizinhança
+até formar cavernas de aparência orgânica \cite{johnson2010}. O BSP divide
+recursivamente o espaço do mapa em retângulos, posiciona uma sala em cada
+região final e liga as salas por corredores, produzindo a estrutura de salas
+e corredores típica dos \textit{roguelikes} \cite{shaker2016}. As duas
+abordagens têm propriedades conhecidas de forma qualitativa: o CA gera
+espaços orgânicos, mas pode deixar regiões isoladas \cite{green2019}; o BSP
+garante a ligação entre as salas, mas produz um traçado mais regular.
+
+Comparações diretas entre os dois métodos são escassas. Em busca exploratória
+na web, realizada em outubro de 2026 com combinações dos termos
+\textit{cellular automata}, \textit{binary space partitioning},
+\textit{dungeon generation} e \textit{comparison}, foram localizados dois
+trabalhos que comparam o CA e o particionamento do espaço.
+\citeonline{niemann2015} compara métodos construtivos de geração de
+masmorras por meio de quadros de vantagens e desvantagens extraídos da
+literatura, sem experimentos próprios. \citeonline{salinas2024} compara cinco
+métodos, entre eles o CA e o BSP, por métricas de complexidade, abertura,
+estreitamento e conectividade dos mapas, sem incluir o tempo de geração entre
+as métricas. Nenhum dos trabalhos localizados mede tempo, validade e
+ocupação do espaço dos dois algoritmos sob as mesmas condições de
+implementação e com testes estatísticos. Como a busca não foi sistemática,
+essa constatação se limita aos trabalhos encontrados.
+
+O objeto deste trabalho é, portanto, o comportamento comparado do CA e do BSP
+na geração de fases 2D do tipo masmorra, representadas em grade. No restante
+do texto, os termos fase, mapa e masmorra designam esse mesmo objeto. O
+problema central é
+formulado da seguinte maneira: em que medida os algoritmos de Autômatos
+Celulares e \textit{Binary Space Partitioning} diferem quanto ao tempo de
+geração, à garantia de conectividade entre início e fim e à distribuição do
+espaço navegável em masmorras 2D geradas em grade? A partir do funcionamento
+de cada algoritmo, formulam-se três hipóteses:
+
+\begin{itemize}
+	\item \textbf{H1:} o BSP apresenta taxa de mapas válidos significativamente
+	maior que a do CA sem pós-processamento, pois a conectividade é uma
+	propriedade da própria árvore que gera o mapa;
+	\item \textbf{H2:} o tempo de geração do CA é maior que o do BSP para a mesma
+	dimensão de grade, devido ao custo de varrer a grade inteira a cada
+	iteração;
+	\item \textbf{H3:} o CA gera maior proporção de chão e maior fragmentação,
+	enquanto o BSP restringe o espaço útil a salas e corredores, com menor
+	proporção de chão.
+\end{itemize}
+
+As hipóteses são deduzidas do funcionamento de cada algoritmo e se relacionam
+com propriedades que a literatura descreve de forma qualitativa: a garantia de
+ligação entre as salas do BSP e as regiões isoladas do CA
+\cite{shaker2016,green2019}, o custo do CA \cite{johnson2010} e a forma do
+espaço produzido por cada método \cite{niemann2015}. Por isso, o trabalho tem
+caráter de verificação: além de testar se essas propriedades se confirmam sob
+condições controladas, mede o seu tamanho e procura as condições em que deixam
+de valer, por meio da variação de parâmetros e de uma medida de conectividade
+que não depende da posição do início e do fim.
+
+O objetivo geral é comparar quantitativamente o CA e o BSP na geração de
+masmorras 2D quanto à eficiência, à conectividade e à distribuição espacial.
+Os objetivos específicos são: (i) implementar os dois geradores sobre a mesma
+estrutura de dados e na mesma linguagem, de modo que a comparação de tempo
+reflita os algoritmos e não a implementação; (ii) definir um critério de
+validade comum, baseado em busca em largura entre pontos de início e fim
+posicionados por regra independente do algoritmo; (iii) medir tempo, validade
+e métricas de ocupação do espaço em amostras grandes, com sementes
+controladas; (iv) testar estatisticamente as hipóteses H1, H2 e H3; e
+(v) avaliar a sensibilidade dos resultados aos principais parâmetros de cada
+algoritmo e o custo de corrigir a conectividade do CA por pós-processamento.
+
+A justificativa é de ordem prática e acadêmica. Para quem desenvolve um jogo,
+a escolha entre os dois métodos costuma ser feita pela aparência desejada do
+mapa, sem informação objetiva sobre o custo de cada um e sobre a frequência
+com que geram mapas inutilizáveis. Medidas desse tipo permitem decidir com
+base em critérios mensuráveis e estimar o trabalho de correção necessário. Do
+ponto de vista acadêmico, o trabalho segue a linha de avaliação de geradores
+por métricas calculadas sobre grandes conjuntos de mapas
+\cite{smith2010} e oferece um ambiente experimental reprodutível, com código,
+sementes e dados publicáveis. A escolha do tema decorre também do interesse
+do autor no desenvolvimento de jogos digitais, área em que a geração
+procedural de mapas é um problema recorrente.
+
+O restante do artigo está organizado da seguinte forma. A
+Seção~\ref{sec:referencial} apresenta os conceitos de geração procedural de
+conteúdo, autômatos celulares, particionamento binário do espaço e avaliação
+de geradores. A Seção~\ref{sec:metodologia} descreve o tipo de pesquisa, o
+ambiente experimental, a implementação dos algoritmos, o critério de validade
+e o tratamento estatístico. A Seção~\ref{sec:resultados} apresenta os
+resultados, discutidos na Seção~\ref{sec:discussao} à luz das hipóteses e da
+literatura. A Seção~\ref{sec:consideracoes} traz as considerações finais.
+
+\section{Referencial teórico}
+\label{sec:referencial}
+
+\subsection{Geração procedural de conteúdo}
+\label{subsec:pcg}
+
+\citeonline{shaker2016} definem a geração procedural de conteúdo como a
+criação de conteúdo de jogo por algoritmos, com participação limitada ou
+indireta do usuário. O termo conteúdo abrange tudo o que compõe o jogo além
+do motor e do comportamento de personagens controlados por inteligência
+artificial: níveis, mapas, regras, texturas, itens e narrativas. A taxonomia
+de \citeonline{hendrikx2013} organiza esse conteúdo em camadas, que vão de
+elementos básicos, como texturas e sons, até o espaço do jogo, os sistemas,
+os cenários e o próprio desenho do jogo. Masmorras pertencem à camada do
+espaço do jogo, isto é, ao ambiente que o jogador percorre.
+
+\citeonline{togelius2011} distinguem os métodos construtivos dos métodos
+baseados em geração e teste. Um método construtivo produz o conteúdo em uma
+única passagem e não descarta o resultado; ele deve, portanto, garantir por
+construção as propriedades necessárias. Um método de geração e teste avalia
+cada candidato e descarta os que não atendem a um critério. Os métodos
+baseados em busca são um caso particular de geração e teste, em que algoritmos
+de otimização, como os evolutivos, procuram conteúdo que maximize uma função
+de avaliação. Nesses métodos, o gerador é executado milhares de vezes, e o
+custo de cada geração passa a ser relevante.
+
+Outras famílias de métodos ganharam espaço na última década.
+\citeonline{summerville2018} descreveram a geração procedural via aprendizado
+de máquina, na qual modelos treinados com conteúdo existente produzem
+conteúdo novo, e \citeonline{liu2021} revisaram o uso de aprendizado profundo
+na geração de níveis, texturas e outros tipos de conteúdo.
+\citeonline{todd2023} investigaram a geração de fases por modelos de
+linguagem de grande porte. O algoritmo \textit{WaveFunctionCollapse}, analisado
+por \citeonline{karth2022}, gera mapas resolvendo restrições de adjacência
+extraídas de uma imagem de exemplo. Essas abordagens dependem de dados de
+treino ou de exemplos de entrada, o que não ocorre com os métodos construtivos
+estudados aqui, que operam apenas a partir de parâmetros e de uma semente.
+
+A geração de masmorras é tratada em levantamento específico por
+\citeonline{vanderlinden2014}, que reúnem métodos baseados em autômatos
+celulares, gramáticas gerativas, algoritmos genéticos e restrições. Os
+autores destacam o controle sobre o resultado como a principal dificuldade da
+área: um gerador precisa produzir mapas variados, mas também jogáveis, e
+permitir que o projetista influencie características como tamanho, estrutura
+e dificuldade. \citeonline{shaker2016} apresentam o particionamento do espaço
+e os autômatos celulares como dois métodos construtivos centrais para
+masmorras e níveis, ao lado de agentes escavadores e gramáticas.
+
+\subsection{Autômatos celulares}
+\label{subsec:ref-ca}
+
+Um autômato celular é um sistema discreto formado por uma grade de células,
+cada uma com um estado pertencente a um conjunto finito. A cada passo, todas
+as células atualizam o estado de forma simultânea, segundo uma regra que
+depende apenas do estado da própria célula e das células vizinhas. O
+comportamento global emerge da repetição dessa regra local. O exemplo mais
+conhecido é o Jogo da Vida, de John Conway, divulgado por
+\citeonline{gardner1970}, em que cada célula está viva ou morta e a regra
+considera os oito vizinhos da vizinhança de Moore. A notação de nascimento e
+sobrevivência (\textit{birth/survival}) usada para descrever essas regras
+indica quantos vizinhos vivos fazem uma célula morta nascer e quantos
+mantêm uma célula viva; no Jogo da Vida, a regra é B3/S23.
+
+\citeonline{johnson2010} aplicaram autômatos celulares à geração de cavernas
+em um jogo de exploração com mapa infinito. O método inicia a grade com
+células de rocha distribuídas aleatoriamente e aplica, por algumas iterações,
+uma regra que transforma uma célula em rocha quando há rocha suficiente em
+sua vizinhança. O resultado são túneis e câmaras de contornos irregulares. Os
+autores destacam o baixo custo computacional do método, que permite gerar
+conteúdo em tempo real, e a flexibilidade dada ao projetista por poucos
+parâmetros. O método, contudo, não controla a estrutura global do mapa: a
+regra é local, e nada impede que parte do espaço livre fique isolada.
+
+Essa limitação aparece em trabalhos posteriores. \citeonline{green2019}
+observam que a geração por autômato celular pode criar múltiplas ilhas de
+espaço livre inacessíveis ao jogador e resolvem o problema mantendo apenas a
+maior área aberta e preenchendo as demais com parede, a mesma correção
+adotada na variante com limpeza deste trabalho. \citeonline{gellel2020}
+combinam gramáticas livres de contexto, que descrevem a estrutura da fase,
+com um processo inspirado em autômatos celulares, que gera o espaço físico, e
+relatam que etapas corretivas ocasionais foram necessárias para manter as
+fases completáveis.
+
+\subsection{Particionamento binário do espaço}
+\label{subsec:ref-bsp}
+
+A árvore de particionamento binário do espaço foi proposta por
+\citeonline{fuchs1980} para a determinação de superfícies visíveis em
+computação gráfica. A árvore divide o espaço recursivamente por planos, de
+modo que cada nó interno representa um corte e cada folha representa uma
+região convexa. Essa organização permite ordenar os objetos de uma cena em
+relação à posição do observador.
+
+Na geração de masmorras, a mesma estrutura é usada em duas dimensões
+\cite{shaker2016}. O retângulo do mapa é dividido sucessivamente, na
+horizontal ou na vertical, até que as regiões atinjam um tamanho mínimo ou
+que a árvore atinja uma profundidade máxima. Cada folha recebe uma sala, e as
+salas são ligadas por corredores seguindo a hierarquia da árvore: para cada
+nó interno, liga-se uma sala de uma subárvore a uma sala da outra. Como
+cada subárvore fica conectada antes de ser ligada à irmã, o mapa resultante é
+conexo. Os cortes também impedem a sobreposição de salas, já que cada sala
+fica contida em uma região exclusiva. O preço dessa garantia é um traçado
+mais regular, em que a disposição das salas reflete a sequência de cortes.
+
+As duas abordagens representam, portanto, escolhas opostas entre aparência e
+controle. O autômato celular produz espaços orgânicos, mas sem garantia
+estrutural; o BSP impõe uma estrutura que garante a conectividade, mas
+restringe a forma do mapa a salas retangulares e corredores ortogonais.
+
+\subsection{Avaliação de geradores de conteúdo}
+\label{subsec:ref-avaliacao}
+
+Avaliar um gerador procedural exige observar muitos de seus resultados, e
+não apenas exemplos escolhidos. \citeonline{smith2010} propõem a análise da
+faixa expressiva (\textit{expressive range}) de um gerador: produz-se um
+grande conjunto de níveis, calculam-se métricas para cada um e analisa-se a
+distribuição dessas métricas, o que revela tendências e lacunas do gerador.
+\citeonline{togelius2011} classificam as funções de avaliação em diretas,
+calculadas sobre o próprio conteúdo, baseadas em simulação, que usam um
+agente para jogar o conteúdo, e interativas, que dependem de um jogador
+humano. As métricas usadas neste trabalho pertencem ao primeiro grupo.
+
+A propriedade mais básica de uma masmorra é a existência de caminho entre a
+entrada e a saída. Ao representar o mapa como um grafo, em que as células
+navegáveis são vértices e as adjacências são arestas, essa verificação se
+reduz a um problema de alcançabilidade. A busca em largura resolve o problema
+em tempo $O(|V| + |E|)$ e fornece, como resultado adicional, a distância
+mínima em número de passos entre a origem e cada vértice alcançável
+\cite{cormen2012}. Em uma grade com vizinhança de quatro células, cada vértice
+tem no máximo quatro arestas, e o custo da busca é linear no número de
+células.
+
+\section{Metodologia}
+\label{sec:metodologia}
+
+Esta seção descreve o tipo de pesquisa realizada, o ambiente em que os
+experimentos foram executados, a implementação dos dois geradores comparados,
+o critério adotado para classificar um mapa como válido e as métricas e o
+tratamento estatístico usados na análise.
+
+\subsection{Caracterização da pesquisa}
+\label{subsec:caracterizacao}
+
+Quanto à natureza, a pesquisa é aplicada: o conhecimento produzido se dirige a
+um problema prático do desenvolvimento de jogos, que é a escolha de um método
+de geração de masmorras com base em critérios mensuráveis. Quanto aos
+procedimentos, trata-se de pesquisa experimental de caráter confirmatório: as
+hipóteses são deduzidas da análise dos algoritmos (Subseções~\ref{subsec:ca}
+e~\ref{subsec:bsp}), e os experimentos verificam se elas se sustentam e medem
+a magnitude dos efeitos. Manipulam-se, sob controle, três variáveis
+independentes (algoritmo, dimensão da grade e configuração de parâmetros); a
+semente pseudoaleatória identifica cada réplica, isto é, cada mapa da
+amostra. Registram-se as variáveis dependentes
+associadas ao problema central: tempo de geração, validade do mapa e
+distribuição do espaço navegável. A abordagem é quantitativa, pois cada mapa
+gerado corresponde a um registro numérico, e as hipóteses H1, H2 e H3 são
+avaliadas por comparação estatística entre amostras. O experimento de
+sensibilidade, a conectividade entre pares de células e o perfil de tempo do
+BSP são análises complementares, que delimitam as condições em que cada
+hipótese vale.
+
+A escolha dos algoritmos, a formulação de cada um e a forma de avaliá-los
+seguem as fontes apresentadas na Seção~\ref{sec:referencial}.
+
+A unidade de análise é o mapa individual, identificado pela quádrupla
+(algoritmo, configuração, dimensão, semente). Organizaram-se três
+experimentos, resumidos na Tabela~\ref{tab:experimentos}. O experimento
+principal compara os dois algoritmos em configuração padrão, em grades
+quadradas de $64 \times 64$, $128 \times 128$ e $256 \times 256$ células, com
+as sementes de 0 a 999 em cada combinação. O experimento de sensibilidade
+varia dois parâmetros de cada algoritmo em grade de $128 \times 128$. O
+terceiro experimento aplica ao CA uma etapa de pós-processamento (descrita na
+Subseção~\ref{subsec:ca}) e serve como comparação adicional para a hipótese
+H1: indica quanto custa obter, por pós-processamento, a conectividade que o
+BSP tem por construção. Todos os algoritmos recebem o mesmo conjunto de sementes em cada
+dimensão. O CA e o CA com limpeza usam a mesma semente e, portanto, partem do
+mesmo estado inicial e da mesma grade do autômato antes da limpeza: formam
+amostras pareadas, com um par por semente. O BSP consome os números
+pseudoaleatórios de forma própria, e suas amostras são tratadas como
+independentes das do CA e das do CA com limpeza. Esse tratamento é apoiado
+pelos dados: para a mesma semente, a correlação de postos de Spearman entre
+as métricas de espaço do CA e do BSP (proporção de chão e coeficiente de
+variação espacial) ficou entre $-0{,}01$ e $0{,}04$ nas três dimensões. Os parâmetros de
+cada algoritmo permanecem fixos em todas as dimensões de grade, sem ajuste
+proporcional ao tamanho do mapa.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Experimentos realizados}
+	\label{tab:experimentos}
+	\begin{tabular}{lllcr}
+		\hline
+		\textbf{Experimento} & \textbf{Geradores} & \textbf{Grades} & \textbf{Sementes} & \textbf{Mapas} \\
+		\hline
+		Principal     & CA, BSP (padrão)          & 64, 128, 256 & 0--999 & 6.000 \\
+		Sensibilidade & 9 configurações por algoritmo & 128      & 0--499 & 9.000 \\
+		CA com limpeza & CA + maior componente     & 64, 128, 256 & 0--999 & 3.000 \\
+		\hline
+	\end{tabular}
+	\fonte{Elaborado pelo autor (2026).}
+\end{table}
+
+\subsection{Ambiente experimental}
+\label{subsec:ambiente}
+
+Os experimentos foram executados em um computador com processador Intel Core
+i5-11400F (11.ª geração, 6 núcleos físicos e 12 \textit{threads}), com
+aproximadamente 31,9~GiB de memória RAM disponíveis ao sistema operacional, sob
+Windows 11 Pro (versão 10.0.26200, arquitetura x86-64). O interpretador utilizado foi o
+CPython 3.12.13, e as dependências foram fixadas em arquivo de travamento
+(\textit{lockfile}) pelo gerenciador \texttt{uv}. As três execuções ocorreram
+em 22 de novembro de 2026, em sequência e sobre a mesma versão do código dos
+geradores (\textit{commit} \texttt{a53a552}), e os metadados de cada execução
+(versão do interpretador, sistema, processador, memória, data e parâmetros)
+foram gravados junto aos resultados brutos para permitir a reprodução. O
+código-fonte, as sementes, os dados brutos e os scripts de análise estão
+disponíveis em \urlrepositorio.
+
+Durante as execuções, a máquina ficou dedicada aos experimentos, sem uso
+interativo e com o plano de energia de alto desempenho do sistema
+operacional; a carga do processador antes do início estava abaixo de 5\%.
+Uma execução anterior, feita no mesmo dia com outros processos em atividade
+na máquina, foi descartada por instabilidade: o mesmo conjunto de mapas
+apresentou medianas de tempo 21\% diferentes entre o experimento principal e
+o de sensibilidade. Na execução reportada, essa diferença foi de 0,1\%
+(32,76~ms e 32,80~ms para os mapas de $128 \times 128$ das sementes 0 a 499
+na configuração padrão do CA). Como o CA e o CA com limpeza são medidos em
+execuções separadas, essa concordância entre execuções é o que permite
+comparar seus tempos.
+
+O núcleo algorítmico dos dois geradores foi escrito em Python puro, restrito à
+biblioteca padrão. A decisão tem por objetivo a equidade da comparação de
+tempo. A regra de transição do CA é uma operação local repetida sobre toda a
+grade e, por isso, admite vetorização direta em bibliotecas como NumPy, que
+executam o laço em código compilado; a subdivisão recursiva do BSP não se
+beneficia do mesmo recurso. Se apenas um dos algoritmos fosse vetorizado, a
+diferença medida refletiria a biblioteca empregada, e não o algoritmo. Com
+ambos em Python puro, cada operação elementar passa pelo mesmo interpretador e
+tem custo de despacho comparável. Os tempos absolutos são maiores do que os de
+uma implementação compilada; o objeto de análise é o comportamento relativo
+dos algoritmos e a forma como o tempo cresce com a dimensão da grade.
+
+Pelo mesmo motivo, os dois geradores compartilham a estrutura de dados da
+grade: um único vetor de bytes (\texttt{bytearray}) com $W \cdot H$ posições,
+em que a célula de coordenadas $(x, y)$ ocupa o índice $i = y \cdot W + x$,
+com o valor 0 para parede e 1 para chão. As escritas são feitas célula a célula
+por indexação direta, sem estruturas auxiliares que favoreçam um dos métodos.
+As bibliotecas NumPy, pandas, SciPy e Matplotlib aparecem somente na camada de
+análise, executada após a geração e fora do intervalo medido.
+
+Cada gerador cria uma instância local de \texttt{random.Random} inicializada
+com a semente do mapa. Esse gerador pseudoaleatório usa o algoritmo
+\textit{Mersenne Twister} \cite{matsumoto1998}, e o uso de uma instância
+local, em vez do estado global do módulo, garante que a mesma semente e a
+mesma configuração produzam sempre a mesma grade. A determinação, a borda
+de paredes e as dimensões de saída de cada gerador são verificadas por testes
+automatizados (\texttt{pytest}), que incluem uma iteração do CA calculada
+manualmente em grade de $5 \times 5$ e a conectividade do BSP em 200 sementes.
+
+A medição de tempo seguiu um protocolo fixo. A função
+\texttt{time.perf\_counter\_ns} delimita apenas a chamada ao método de
+geração; a busca em largura e as demais métricas são calculadas depois, fora
+do intervalo medido. Antes de cada lote (combinação de algoritmo,
+configuração e dimensão) executam-se 20 gerações de aquecimento, descartadas,
+com sementes deslocadas em $10^9$ para não coincidirem com as sementes
+medidas. Uma coleta completa de lixo precede cada lote, e o coletor de lixo
+permanece desativado durante cada medição, o que impede pausas de coleta
+dentro do intervalo cronometrado. Os lotes são ordenados primeiro por
+dimensão, de modo que todos os algoritmos de uma mesma dimensão sejam
+executados em sequência próxima no tempo. A execução ocorre em processo e
+\textit{thread} únicos.
+
+Além do protocolo principal, realizou-se uma medição auxiliar de perfil do
+BSP, com 1.000 sementes por dimensão, na mesma máquina e com o mesmo código
+dos geradores, pelo \textit{script} \texttt{profile\_bsp.py} da pasta
+\texttt{scripts} do repositório. Ela separa o tempo gasto na
+escavação de salas e corredores do tempo das demais etapas (construção da
+árvore, sorteio das salas e escolha dos pares ligados por corredores) e conta
+as células e as linhas de retângulo escritas na escavação. Cada mapa é gerado
+duas vezes, com o mesmo cronômetro, aquecimento e coletor de lixo desativado
+do protocolo principal: uma vez com o gerador original e outra com a rotina de
+escavação substituída por uma função que não escreve nenhuma célula. Como a
+escavação não consome números pseudoaleatórios, a árvore, as salas e os
+corredores são os mesmos nas duas gerações, e a diferença entre os dois tempos
+é o tempo de escavação; o custo da chamada à rotina fica com as demais etapas.
+As contagens são feitas em uma terceira geração, fora do intervalo
+cronometrado. Todos os tempos usados na comparação entre algoritmos vêm do
+experimento principal.
+
+\subsection{Implementação do Autômato Celular}
+\label{subsec:ca}
+
+A implementação segue a formulação de \citeonline{johnson2010}, apresentada
+na Subseção~\ref{subsec:ref-ca}. Seja uma grade de largura $W$
+e altura $H$, e seja $s_t(x, y) \in \{0, 1\}$ o estado da célula $(x, y)$ na
+iteração $t$, com 0 para parede e 1 para chão.
+
+Na inicialização, as células da borda recebem o estado de parede, e cada célula
+interior se torna parede com probabilidade $p$, conforme a
+Equação~\eqref{eq:ca-init}, em que $B$ é o conjunto das células da borda e $u_{x,y}$ é um número sorteado de forma
+uniforme no intervalo $[0, 1)$. O sorteio percorre a grade em ordem de linhas,
+e as células da borda não consomem números pseudoaleatórios.
+
+\begin{equation}
+	\label{eq:ca-init}
+	s_0(x, y) =
+	\begin{cases}
+		0, & \text{se } (x, y) \in B \text{ ou } u_{x,y} < p, \\
+		1, & \text{nos demais casos.}
+	\end{cases}
+\end{equation}
+
+A transição usa a vizinhança de Moore de raio 1, incluindo a própria célula,
+$N(x, y) = \{(x + i,\, y + j) : i, j \in \{-1, 0, 1\}\}$, com nove posições.
+Para cada célula conta-se o número de paredes nessa vizinhança, considerando
+como parede as posições que caem fora da grade:
+
+\begin{equation}
+	\label{eq:ca-count}
+	w_t(x, y) = \sum_{(a, b) \in N(x, y)} \bigl(1 - s_t(a, b)\bigr).
+\end{equation}
+
+O estado seguinte é definido pelo limiar $T$, conforme a
+Equação~\eqref{eq:ca-rule}. Com $T = 5$ em uma vizinhança de nove células, a
+regra equivale a uma decisão por maioria.
+
+\begin{equation}
+	\label{eq:ca-rule}
+	s_{t+1}(x, y) =
+	\begin{cases}
+		0, & \text{se } w_t(x, y) \geq T, \\
+		1, & \text{nos demais casos.}
+	\end{cases}
+\end{equation}
+
+Expressa na notação de nascimento e sobrevivência, que considera apenas os
+oito vizinhos $k$ da célula, a mesma regra estabelece que uma parede sobrevive
+quando $k \geq 4$ e que uma parede nasce em célula de chão quando $k \geq 5$,
+o que corresponde à regra B5678/S45678 aplicada ao estado de parede.
+
+A atualização é síncrona e usa dois vetores alternados (\textit{double
+buffering}): a iteração $t+1$ é escrita em um vetor enquanto a iteração $t$ é
+lida do outro, e os papéis se invertem ao fim de cada passo. Assim, a ordem de
+varredura não altera o resultado. Para as células interiores, a soma das nove
+posições é feita por índices diretos, sem verificação de limites; as células
+da borda usam uma rotina com verificação de limites. Após $n$ iterações, todas
+as células da borda são forçadas ao estado de parede.
+
+Cada iteração visita as $W \cdot H$ células e lê nove posições por célula,
+independentemente do conteúdo do mapa. O custo total é, portanto,
+$\Theta(n \cdot W \cdot H)$, e cresce linearmente com o número de células para
+um número fixo de iterações. Esse custo de varredura global é o fundamento da
+hipótese H2.
+
+A versão base do CA não aplica pós-processamento. Regiões de chão isoladas
+permanecem no mapa, e a fragmentação resultante é uma das variáveis
+observadas. Para o terceiro experimento, implementou-se uma variante
+(CA com limpeza) que, após a execução do autômato, rotula as regiões de chão
+conexas pela vizinhança de quatro células, mantém apenas a maior delas e
+converte as demais em parede; em caso de empate, prevalece a região encontrada
+primeiro na ordem de linhas. A rotulação usa preenchimento por inundação
+iterativo, com pilha explícita. O tempo dessa etapa integra o tempo medido da
+variante, o que permite confrontar o custo da correção com o ganho de validade
+obtido. Os parâmetros adotados constam da Tabela~\ref{tab:param-ca}. Os
+valores padrão foram definidos pelo autor, sem calibração prévia; o efeito
+de $p$ e de $n$ é avaliado no experimento de sensibilidade.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Parâmetros do Autômato Celular}
+	\label{tab:param-ca}
+	\begin{tabular}{llcc}
+		\hline
+		\textbf{Símbolo} & \textbf{Descrição} & \textbf{Padrão} & \textbf{Sensibilidade} \\
+		\hline
+		$p$ & Probabilidade inicial de parede        & 0,45 & $\{0{,}40;\ 0{,}45;\ 0{,}50\}$ \\
+		$n$ & Número de iterações de suavização      & 5    & $\{3;\ 5;\ 7\}$ \\
+		$T$ & Limiar de paredes na vizinhança $3 \times 3$ & 5 & 5 \\
+		\hline
+	\end{tabular}
+	\fonte{Elaborado pelo autor (2026).}
+\end{table}
+
+\subsection{Implementação do \textit{Binary Space Partitioning}}
+\label{subsec:bsp}
+
+A implementação segue o esquema descrito na Subseção~\ref{subsec:ref-bsp} e
+tem quatro etapas: subdivisão, instanciação de salas, geração de corredores e
+fechamento da borda.
+
+A raiz da árvore corresponde ao retângulo interior da grade, com origem em
+$(1, 1)$ e dimensões $(W - 2) \times (H - 2)$, o que reserva uma faixa de uma
+célula para a borda. Um nó de profundidade $d$, largura $w$ e altura $h$ é
+dividido enquanto duas condições forem atendidas: $d < d_{\max}$ e a
+existência de ao menos uma orientação viável. O corte vertical é viável quando
+$w \geq 2 L_{\min}$, e o horizontal, quando $h \geq 2 L_{\min}$, em que
+$L_{\min}$ é a menor dimensão admitida para uma folha. Se nenhuma orientação é
+viável, o nó se torna folha.
+
+A orientação do corte controla a razão de aspecto das regiões. Se
+$w / h > 1{,}25$, o corte é vertical; se $h / w > 1{,}25$, o corte é
+horizontal; nos demais casos, a orientação é sorteada com probabilidade
+igual. Quando a orientação escolhida não é viável, adota-se a outra. A regra
+impede que sucessivos cortes na mesma direção produzam faixas estreitas e
+alongadas. A posição do corte é sorteada de forma uniforme dentro de uma
+faixa relativa $[r_{\min}, r_{\max}]$ e ajustada para que os dois filhos
+respeitem $L_{\min}$:
+
+\begin{equation}
+	\label{eq:bsp-cut}
+	c = \min\Bigl(\max\bigl(\lfloor D \cdot r \rfloor,\ L_{\min}\bigr),\ D - L_{\min}\Bigr),
+	\qquad r \sim \mathcal{U}(r_{\min}, r_{\max}),
+\end{equation}
+
+\noindent em que $D$ é a largura $w$ (corte vertical) ou a altura $h$ (corte
+horizontal) do nó. O filho esquerdo recebe as primeiras $c$ colunas ou linhas,
+e o filho direito, as restantes. A recursão tem profundidade limitada a
+$d_{\max}$, de modo que a árvore possui no máximo $2^{d_{\max}}$ folhas.
+
+Cada folha recebe exatamente uma sala retangular. Com margem $m$ em relação às
+bordas da folha, a área disponível é de $(w - 2m) \times (h - 2m)$ células. A
+largura e a altura da sala são sorteadas de forma uniforme entre o lado mínimo
+$S_{\min}$ e a dimensão disponível, e a posição é sorteada de forma uniforme
+entre as posições que mantêm a sala dentro da área disponível. A configuração
+exige $L_{\min} \geq S_{\min} + 2m$, o que garante que toda folha comporte uma
+sala. As células da sala são escritas como chão.
+
+Os corredores são gerados em percurso pós-ordem da árvore. Para cada nó
+interno, sorteia-se uma sala da subárvore esquerda e uma sala da subárvore
+direita, e seus centros, dados por
+$(x + \lfloor w_s / 2 \rfloor,\ y + \lfloor h_s / 2 \rfloor)$ para uma sala de
+origem $(x, y)$ e dimensões $w_s \times h_s$, são unidos por um corredor
+ortogonal em forma de L, com largura de uma célula. O corredor percorre
+primeiro o trecho horizontal e depois o vertical, ou o inverso, com
+probabilidade igual. Os dois trechos compartilham a célula de vértice, o que
+forma um caminho contínuo na vizinhança de quatro células. Corredores podem
+atravessar outras salas ou corredores sem prejuízo, pois todas as células
+escavadas recebem o mesmo estado de chão. A escavação é limitada ao interior
+da grade, e a borda é forçada ao estado de parede ao final.
+
+A conectividade do mapa resulta da construção e pode ser demonstrada por
+indução sobre a árvore. Uma folha contém uma única sala retangular, que é
+conexa. Em um nó interno, se o chão de cada subárvore forma uma região conexa,
+o corredor liga uma célula da região esquerda a uma célula da região direita,
+e a união também é conexa. Pela indução, o chão da raiz forma uma única
+região. Espera-se, portanto, taxa de validade de 100\% para o BSP; a medição
+é realizada mesmo assim, e o resultado é interpretado como propriedade
+estrutural do método, base da hipótese H1.
+
+Quanto ao custo, a árvore tem no máximo $2^{d_{\max}+1} - 1$ nós, número que
+não depende da dimensão da grade. O tempo do BSP tem, portanto, duas partes. A
+primeira é proporcional ao número de nós: construção da árvore, sorteio das
+salas e escolha dos pares de salas ligados por corredores. A segunda é a
+escavação, em que as células de salas e corredores são escritas uma a uma,
+linha por linha de cada retângulo; cada linha tem um custo fixo de
+preparação do laço, além do custo por célula. A alocação inicial do vetor de
+$W \cdot H$ bytes é feita em uma única operação da biblioteca padrão. Os parâmetros adotados constam da
+Tabela~\ref{tab:param-bsp}. Como no CA, os valores padrão foram definidos
+pelo autor, sem calibração prévia, e o efeito de $L_{\min}$ e de $d_{\max}$
+é avaliado no experimento de sensibilidade.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Parâmetros do \textit{Binary Space Partitioning}}
+	\label{tab:param-bsp}
+	\begin{tabular}{llcc}
+		\hline
+		\textbf{Símbolo} & \textbf{Descrição} & \textbf{Padrão} & \textbf{Sensibilidade} \\
+		\hline
+		$L_{\min}$ & Dimensão mínima de uma folha        & 10 & $\{6;\ 10;\ 16\}$ \\
+		$d_{\max}$ & Profundidade máxima da árvore       & 6  & $\{4;\ 6;\ 8\}$ \\
+		$[r_{\min}, r_{\max}]$ & Faixa relativa da posição de corte & $[0{,}4;\ 0{,}6]$ & $[0{,}4;\ 0{,}6]$ \\
+		--- & Razão de aspecto que força a orientação & 1,25 & 1,25 \\
+		$m$ & Margem entre sala e borda da folha    & 1  & 1 \\
+		$S_{\min}$ & Lado mínimo da sala              & 4  & 4 \\
+		--- & Largura do corredor                    & 1  & 1 \\
+		\hline
+	\end{tabular}
+	\fonte{Elaborado pelo autor (2026).}
+\end{table}
+
+\subsection{Critério de validade e definição de início e fim}
+\label{subsec:validade}
+
+Um mapa é considerado válido quando existe caminho navegável entre um ponto de
+início e um ponto de fim. A regra de posicionamento desses pontos é a mesma
+para todos os geradores e, de forma deliberada, não leva em conta a
+conectividade. Se o fim fosse definido como a célula alcançável mais distante
+do início, todo mapa seria válido por construção, e a métrica de validade
+perderia a capacidade de distinguir os algoritmos. A regra adotada exige, em
+vez disso, a travessia do mapa entre cantos opostos.
+
+Seja $F$ o conjunto das células de chão. O início $P_{\mathrm{ini}}$ é a
+célula de chão mais próxima, em distância euclidiana, do canto superior
+esquerdo $(0, 0)$, e o fim $P_{\mathrm{fim}}$ é a célula de chão mais próxima
+do canto inferior direito $(W - 1, H - 1)$, excluído o próprio início, o que
+garante pontos distintos:
+
+\begin{align}
+	P_{\mathrm{ini}} &= \argmin_{(x, y) \in F} \bigl( x^2 + y^2 \bigr), \label{eq:inicio} \\
+	P_{\mathrm{fim}} &= \argmin_{(x, y) \in F \setminus \{P_{\mathrm{ini}}\}} \bigl( (W - 1 - x)^2 + (H - 1 - y)^2 \bigr). \label{eq:fim}
+\end{align}
+
+Compara-se o quadrado da distância, que preserva a ordem da distância
+euclidiana. Empates são resolvidos pelo menor $y$ e, persistindo o empate,
+pelo menor $x$. Mapas com menos de duas células de chão são classificados
+como inválidos pelo motivo ``sem chão''.
+
+Para o teste de conectividade, o mapa é modelado como um grafo não dirigido
+$G = (V, E)$, em que $V = F$ e cada aresta liga duas células de chão
+adjacentes na vizinhança de quatro células (acima, abaixo, à esquerda e à
+direita). A conectividade usa essa vizinhança, e não a de Moore empregada na
+regra do CA, porque duas células de chão que se tocam apenas pelo vértice,
+entre duas paredes, não formam passagem para um personagem que se desloca na
+grade. A mesma vizinhança é usada na contagem de regiões conexas e na limpeza
+da variante do CA.
+
+A partir de $P_{\mathrm{ini}}$ executa-se uma busca em largura (BFS), que
+calcula a distância, em número de passos, até cada célula alcançável. A busca
+tem custo $O(|V| + |E|)$ \cite{cormen2012}; como cada célula tem no máximo
+quatro vizinhas, o custo é $O(W \cdot H)$. A implementação é iterativa, com
+fila do tipo \texttt{collections.deque} e um vetor de distâncias inicializado
+com $-1$. A versão recursiva foi descartada porque uma grade de
+$256 \times 256$ tem 65.536 células, valor muito superior ao limite padrão de
+recursão do CPython.
+
+Sendo $\delta(P_{\mathrm{ini}}, P_{\mathrm{fim}})$ a distância calculada pela
+BFS, o indicador de validade de um mapa $M$ é definido pela
+Equação~\eqref{eq:validade}:
+
+\begin{equation}
+	\label{eq:validade}
+	V(M) =
+	\begin{cases}
+		1, & \text{se } |F| \geq 2 \text{ e } \delta(P_{\mathrm{ini}}, P_{\mathrm{fim}}) \text{ é finita}, \\
+		0, & \text{nos demais casos.}
+	\end{cases}
+\end{equation}
+
+Os mapas inválidos são classificados por motivo (``sem chão'' ou
+``desconexo''). Nos mapas válidos, $\delta(P_{\mathrm{ini}},
+P_{\mathrm{fim}})$ fornece o comprimento do menor caminho entre os dois
+pontos. A BFS e o cálculo das métricas ocorrem após a geração e fora do
+intervalo cronometrado, de modo que o critério de validade não interfere no
+tempo de geração registrado.
+
+\subsection{Métricas e tratamento estatístico}
+\label{subsec:metricas}
+
+Além do tempo de geração e do indicador de validade, cada mapa gera um
+conjunto de métricas que descrevem a distribuição do espaço navegável, na
+linha da avaliação por métricas proposta por \citeonline{smith2010}. Todas são
+calculadas após a geração, fora do intervalo cronometrado.
+
+A proporção de chão relaciona o número de células de chão ao número de
+células interiores, $\varphi = |F| / [(W - 2)(H - 2)]$. A fragmentação é
+descrita pelo número de regiões de chão conexas, na vizinhança de quatro
+células, e pela razão entre o tamanho da maior região e $|F|$. A proporção
+alcançável é a fração de $F$ alcançada pela BFS a partir de
+$P_{\mathrm{ini}}$. Um beco sem saída é uma célula de chão com exatamente uma
+vizinha de chão.
+
+A regra de início e fim em cantos opostos pode penalizar o CA mais do que
+pontos escolhidos ao acaso, porque os bolsões isolados do CA tendem a ficar
+junto aos cantos. Para medir a conectividade sem depender dessa regra, usa-se
+a conectividade entre pares de células, definida como a probabilidade de que
+duas células de chão sorteadas ao acaso, com reposição, pertençam à mesma
+região conexa:
+
+\begin{equation}
+	\label{eq:par}
+	P_{\mathrm{par}} = \frac{\sum_k a_k^2}{|F|^2},
+\end{equation}
+
+\noindent em que $a_k$ é o tamanho da região $k$. O valor é 1 quando o chão
+forma uma única região, e $1 - P_{\mathrm{par}}$ é a probabilidade de um par
+sorteado estar desconectado. A medida foi calculada por um script à parte
+(\texttt{scripts/pair\_connectivity.py}), que regenera os mesmos mapas a partir
+das sementes e das configurações do experimento principal, fora do intervalo
+cronometrado.
+
+A uniformidade da ocupação é medida pelo coeficiente de variação espacial. A
+grade é dividida em blocos de $8 \times 8$ células (os blocos da última linha
+e da última coluna podem ser menores), calcula-se a densidade de chão $d_k$ de
+cada bloco e obtém-se
+
+\begin{equation}
+	\label{eq:cv}
+	CV = \frac{\sigma_d}{\mu_d},
+\end{equation}
+
+\noindent em que $\mu_d$ e $\sigma_d$ são a média e o desvio-padrão
+populacional das densidades. Valores baixos indicam chão distribuído de forma
+homogênea; valores altos indicam chão concentrado em poucas regiões.
+
+Nos mapas válidos registram-se o comprimento do caminho,
+$L = \delta(P_{\mathrm{ini}}, P_{\mathrm{fim}})$, e a retidão do caminho, dada
+pela razão entre a distância de Manhattan dos dois pontos e $L$. A retidão
+vale 1 quando o menor caminho tem o mesmo comprimento da distância de
+Manhattan, isto é, quando não exige desvios.
+
+Para cada combinação de algoritmo e dimensão calculam-se média,
+desvio-padrão, mediana, quartis e intervalo de confiança de 95\% da média pela
+distribuição $t$ de Student. A taxa de mapas válidos é acompanhada do
+intervalo de confiança de 95\% de \citeonline{wilson1927}, adequado a
+proporções próximas de 0 ou de 1. O crescimento do tempo com a dimensão é
+resumido pela inclinação da reta ajustada ao logaritmo do tempo médio em
+função do logaritmo do número de células: inclinação próxima de 1 indica
+crescimento linear. Como o ajuste usa apenas três dimensões, a inclinação
+descreve o comportamento na faixa testada, com parâmetros fixos, e não permite
+extrapolar a ordem de crescimento para grades maiores.
+
+As comparações entre algoritmos são feitas dentro de cada dimensão, com testes
+escolhidos pela estrutura das amostras. O CA e o CA com limpeza formam
+amostras pareadas pela semente (Subseção~\ref{subsec:caracterizacao}); os
+demais pares (CA e BSP; CA com limpeza e BSP) são independentes. Para as
+métricas contínuas e de contagem em amostras independentes aplica-se o teste
+bilateral de \citeonline{mann1947}, que não pressupõe normalidade, e o tamanho
+de efeito é medido pelo delta de \citeonline{cliff1993},
+$\delta = P(X > Y) - P(X < Y)$, que varia de $-1$ a $1$. A magnitude segue os
+limiares de \citeonline{romano2006}: desprezível para $|\delta| < 0{,}147$,
+pequena até $0{,}33$, média até $0{,}474$ e grande a partir desse valor. Para
+as mesmas métricas em amostras pareadas aplica-se o teste dos postos
+sinalizados de \citeonline{wilcoxon1945}, bilateral, com descarte dos pares de
+diferença nula. O tamanho de efeito é a correlação bisserial por postos
+pareada \cite{kerby2014}, $r = (S_{+} - S_{-}) / (S_{+} + S_{-})$, em que
+$S_{+}$ e $S_{-}$ são as somas dos postos das diferenças positivas e negativas
+(CA com limpeza menos CA); $r$ varia de $-1$ a $1$ e é lido com os mesmos
+limiares de magnitude, como referência aproximada. A validade é comparada, em
+amostras independentes, pelo teste exato de Fisher sobre a tabela $2 \times 2$
+de mapas válidos e inválidos e, em amostras pareadas, pelo teste de
+\citeonline{mcnemar1947} na versão exata, que se baseia apenas nos pares
+discordantes (mapa válido em uma variante e inválido na outra). Os
+valores-$p$ são ajustados pelo procedimento de \citeonline{holm1979} em
+quatro famílias de testes: os 54 testes de Mann-Whitney (nove métricas, três
+dimensões e dois pares independentes), os 27 testes de Wilcoxon (nove
+métricas, três dimensões e um par), os 6 testes de Fisher (três dimensões e
+dois pares) e os 3 testes de McNemar (três dimensões). Cada família reúne os
+testes de um mesmo tipo, que respondem à mesma pergunta para o mesmo tipo de
+amostra. Com uma família única de 90 testes, nenhuma conclusão ao nível de
+5\% se altera. O nível de significância é de 5\%.
+Com mil mapas por grupo, diferenças pequenas já atingem significância
+estatística; por isso, a interpretação se apoia no tamanho de efeito. As
+métricas de caminho consideram apenas os mapas válidos.
+
+
+\section{Resultados}
+\label{sec:resultados}
+
+Esta seção apresenta os resultados dos três experimentos descritos na
+Subseção~\ref{subsec:caracterizacao}, organizados por variável dependente:
+tempo de geração, com o perfil auxiliar do BSP, validade e distribuição do
+espaço navegável. A última subseção reúne o experimento de sensibilidade. A
+Figura~\ref{fig:amostras} mostra, para referência visual, quatro mapas de
+cada algoritmo em grade de $128 \times 128$.
+
+\begin{figure}[htbp]
+	\centering
+	\caption{Mapas gerados com as sementes 0 a 3 em grade de $128 \times 128$, com início, fim e caminho encontrado pela BFS}
+	\label{fig:amostras}
+	\includegraphics[width=\textwidth]{imagens/fig7_samples}
+	\fonte{Elaborado pelo autor (2026).}
+\end{figure}
+
+\subsection{Tempo de geração}
+\label{subsec:res-tempo}
+
+A Tabela~\ref{tab:tempo} resume o tempo de geração por algoritmo e dimensão.
+O BSP foi o mais rápido em todas as dimensões, com médias de 0,25~ms,
+0,84~ms e 1,55~ms. O CA levou 8,86~ms, 33,39~ms e 129,29~ms, valores 36, 40
+e 84 vezes maiores que os do BSP nas dimensões correspondentes. O CA com
+limpeza levou de 39 a 100 vezes o tempo do BSP. As
+distribuições não se sobrepõem: em todas as dimensões, o menor tempo do CA
+foi maior que o maior tempo do BSP, o que resulta em delta de Cliff igual a
+1 (efeito grande; $p_{\mathrm{Holm}} < 0{,}001$).
+
+\begin{table}[htbp]
+	\centering
+	\caption{Tempo de geração em milissegundos (1.000 mapas por célula da tabela)}
+	\label{tab:tempo}
+	\begin{tabular}{llrrrc}
+		\hline
+		\textbf{Algoritmo} & \textbf{Grade} & \textbf{Média} & \textbf{DP} & \textbf{Mediana} & \textbf{IC 95\% da média} \\
+		\hline
+		CA         & $64 \times 64$   & 8,860   & 0,859 & 8,679   & [8,807; 8,914] \\
+		           & $128 \times 128$ & 33,385  & 2,170 & 32,766  & [33,251; 33,520] \\
+		           & $256 \times 256$ & 129,293 & 3,943 & 128,121 & [129,048; 129,537] \\
+		\hline
+		BSP        & $64 \times 64$   & 0,248   & 0,036 & 0,240   & [0,245; 0,250] \\
+		           & $128 \times 128$ & 0,841   & 0,071 & 0,823   & [0,837; 0,846] \\
+		           & $256 \times 256$ & 1,546   & 0,155 & 1,522   & [1,536; 1,556] \\
+		\hline
+		CA com limpeza & $64 \times 64$   & 9,751   & 0,508 & 9,661   & [9,719; 9,782] \\
+		           & $128 \times 128$ & 40,114  & 4,866 & 39,034  & [39,812; 40,416] \\
+		           & $256 \times 256$ & 155,013 & 5,679 & 153,626 & [154,661; 155,366] \\
+		\hline
+	\end{tabular}
+	\fonte{Elaborado pelo autor (2026).}
+\end{table}
+
+O desvio-padrão ficou entre 3\% e 15\% da média, e os valores relativos mais
+altos ocorreram nos grupos de menor tempo. A dispersão decorre de poucas
+medições discrepantes, todas acima da mediana: em todos os grupos, o intervalo
+interquartil foi menor que o desvio-padrão, e a mediana ficou abaixo da média.
+O maior desvio-padrão, de 5,7~ms, ocorreu no CA com limpeza em
+$256 \times 256$, com intervalo interquartil de 3,1~ms.
+
+A Figura~\ref{fig:escala} mostra o crescimento do tempo médio com o número de
+células. A inclinação da reta ajustada em escala log-log foi de 0,97 para o
+CA e de 1,00 para o CA com limpeza, o que corresponde a crescimento linear no
+número de células nas três dimensões testadas. Para o BSP, a inclinação foi de
+0,66: na faixa testada, com parâmetros fixos, o tempo cresceu menos que o
+número de células. Ao quadruplicar o número de células, o tempo do BSP
+cresceu 3,4 vezes de $64 \times 64$ para $128 \times 128$ e 1,8 vez de
+$128 \times 128$ para $256 \times 256$. A etapa de limpeza acrescentou ao CA
+10\%, 20\% e 20\% do tempo nas três dimensões, respectivamente.
+
+\begin{figure}[htbp]
+	\centering
+	\caption{Tempo médio de geração em função do número de células, em escala log-log}
+	\label{fig:escala}
+	\includegraphics[width=0.75\textwidth]{imagens/fig2_time_scaling}
+	\fonte{Elaborado pelo autor (2026).}
+\end{figure}
+
+\subsection{Perfil do tempo do BSP}
+\label{subsec:res-perfil}
+
+A medição auxiliar descrita na Subseção~\ref{subsec:ambiente} separa o tempo
+do BSP em escavação de salas e corredores e demais etapas. Em
+$128 \times 128$ e $256 \times 256$, a parte que não envolve escavação
+consumiu de 0,32 a 0,34~ms: nessas dimensões a árvore atinge sempre as 64
+folhas, e o trabalho de construção quase não muda. A escavação respondeu por
+56\%, 62\% e 78\% do tempo nas três dimensões. O tempo total medido no
+perfil (0,24, 0,85 e 1,57~ms) ficou a menos de 3\% das médias da
+Tabela~\ref{tab:tempo}. De $128 \times 128$ para
+$256 \times 256$, o número de células escritas aumentou 3,2 vezes, mas o
+número de linhas de retângulo escavadas aumentou apenas 1,9 vez. Nesse mesmo intervalo, o número de células de chão
+aumentou cerca de 3,4 vezes.
+
+\subsection{Validade e conectividade}
+\label{subsec:res-validade}
+
+A Tabela~\ref{tab:validade} e a Figura~\ref{fig:validade} apresentam a taxa
+de mapas válidos. O BSP e o CA com limpeza produziram 100\% de mapas válidos
+em todas as dimensões. O CA sem pós-processamento produziu entre 66,4\% e
+67,7\% de mapas válidos, com intervalos de confiança sobrepostos entre as três
+dimensões, ou seja, sem variação perceptível com o tamanho da grade. A
+diferença entre o CA e o BSP foi significativa em todas as dimensões pelo
+teste exato de Fisher ($p_{\mathrm{Holm}} < 10^{-109}$).
+
+\begin{table}[htbp]
+	\centering
+	\caption{Mapas válidos por algoritmo e dimensão (1.000 mapas por grupo)}
+	\label{tab:validade}
+	\begin{tabular}{llrrc}
+		\hline
+		\textbf{Algoritmo} & \textbf{Grade} & \textbf{Válidos} & \textbf{Taxa (\%)} & \textbf{IC 95\% de Wilson (\%)} \\
+		\hline
+		CA         & $64 \times 64$   & 677   & 67,7  & [64,7; 70,5] \\
+		           & $128 \times 128$ & 664   & 66,4  & [63,4; 69,3] \\
+		           & $256 \times 256$ & 669   & 66,9  & [63,9; 69,8] \\
+		\hline
+		BSP        & todas            & 1.000 & 100,0 & [99,6; 100,0] \\
+		CA com limpeza & todas        & 1.000 & 100,0 & [99,6; 100,0] \\
+		\hline
+	\end{tabular}
+	\fonte{Elaborado pelo autor (2026).}
+\end{table}
+
+\begin{figure}[htbp]
+	\centering
+	\caption{Taxa de mapas válidos com intervalo de confiança de Wilson (95\%)}
+	\label{fig:validade}
+	\includegraphics[width=0.85\textwidth]{imagens/fig3_validity}
+	\fonte{Elaborado pelo autor (2026).}
+\end{figure}
+
+Na comparação pareada entre o CA e o CA com limpeza, todos os pares
+discordantes são mapas em que o CA era inválido e a variante com limpeza
+produziu mapa válido: 323, 336 e 331 pares nas três dimensões, e nenhum no
+sentido oposto. O teste exato de McNemar resultou em
+$p_{\mathrm{Holm}} < 10^{-96}$ em todas as dimensões.
+
+Todos os 990 mapas inválidos do CA foram classificados como desconexos;
+nenhum ficou com menos de duas células de chão. O número médio de regiões de
+chão por mapa do CA foi de 2,9, 5,4 e 13,2 nas três dimensões, crescendo com
+a área. Apesar disso, a maior região concentrou, em média, 96,5\%, 98,7\% e
+99,3\% do chão. Nos mapas inválidos,
+o início ficou fora da maior região em 51\% a 59\% dos casos, e o fim, em 51\%
+a 58\%; em 8\% a 11\% dos casos, os dois pontos ficaram fora dela. O
+BSP e o CA com limpeza apresentaram uma única região de chão em todos os
+mapas.
+
+Pela conectividade entre pares de células (Equação~\eqref{eq:par}), que não
+depende da regra de início e fim, o valor médio de $P_{\mathrm{par}}$ no CA
+foi de 93,9\%, 97,4\% e 98,6\% nas três dimensões, o que equivale a 6,1\%,
+2,6\% e 1,4\% de pares desconectados. No BSP e no CA com limpeza, o valor foi
+de 100\% em todos os mapas, pois o chão forma uma única região.
+
+\subsection{Distribuição do espaço navegável}
+\label{subsec:res-espaco}
+
+A Tabela~\ref{tab:espaco} reúne as médias das métricas de espaço. O CA
+ocupou com chão entre 64\% e 69\% do interior da grade, contra 31\% a 37\%
+do BSP. A distribuição dessa proporção é mostrada na
+Figura~\ref{fig:chao}: os histogramas dos dois algoritmos não se sobrepõem
+em nenhuma dimensão (delta de Cliff igual a 1). Com o aumento da grade, a
+proporção de chão do CA subiu de 0,642 para 0,694, e seu desvio-padrão caiu
+de 0,034 para 0,008, enquanto a do BSP caiu
+de 0,368 para 0,309, com a maior queda entre $128 \times 128$ e
+$256 \times 256$. Na comparação pareada, a limpeza reduziu a proporção de chão
+do CA em todos os mapas que tinham mais de uma região (802, 976 e 1.000 mapas
+nas três dimensões) e não a alterou nos demais, o que resulta em $r = -1$
+(efeito grande; Wilcoxon, $p_{\mathrm{Holm}} < 10^{-131}$). A redução média
+foi de 2,1, 0,9 e 0,5 pontos percentuais nas três dimensões.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Médias das métricas de distribuição do espaço navegável}
+	\label{tab:espaco}
+	\begin{tabular}{llrrrrrr}
+		\hline
+		\textbf{Algoritmo} & \textbf{Grade} & \textbf{Chão} & \textbf{Regiões} & \textbf{Maior reg.} & \textbf{CV} & \textbf{Becos} & \textbf{Caminho$^{a}$} \\
+		\hline
+		CA         & $64 \times 64$   & 0,642 & 2,89  & 0,965 & 0,398 & 4,85  & 113,0 \\
+		           & $128 \times 128$ & 0,676 & 5,42  & 0,987 & 0,354 & 15,51 & 241,2 \\
+		           & $256 \times 256$ & 0,694 & 13,23 & 0,993 & 0,328 & 53,90 & 497,3 \\
+		\hline
+		BSP        & $64 \times 64$   & 0,368 & 1,00  & 1,000 & 0,649 & 0,00  & 116,4 \\
+		           & $128 \times 128$ & 0,364 & 1,00  & 1,000 & 0,704 & 0,00  & 259,4 \\
+		           & $256 \times 256$ & 0,309 & 1,00  & 1,000 & 1,124 & 0,00  & 529,4 \\
+		\hline
+		CA com limpeza & $64 \times 64$   & 0,620 & 1,00  & 1,000 & 0,457 & 3,31  & 109,3 \\
+		           & $128 \times 128$ & 0,667 & 1,00  & 1,000 & 0,380 & 11,72 & 237,3 \\
+		           & $256 \times 256$ & 0,689 & 1,00  & 1,000 & 0,343 & 43,01 & 493,6 \\
+		\hline
+	\end{tabular}
+	\fonte{Elaborado pelo autor (2026).}
+	\nota{$^{a}$ Comprimento do caminho entre início e fim, em passos, calculado apenas nos mapas válidos.}
+\end{table}
+
+\begin{figure}[htbp]
+	\centering
+	\caption{Distribuição da proporção de chão por dimensão de grade}
+	\label{fig:chao}
+	\includegraphics[width=\textwidth]{imagens/fig4_floor_ratio_hist}
+	\fonte{Elaborado pelo autor (2026).}
+\end{figure}
+
+O coeficiente de variação espacial indica que o chão do BSP é mais
+concentrado que o do CA em todas as dimensões ($|\delta| \geq 0{,}998$,
+efeito grande). No CA, o CV diminuiu com o tamanho da grade (de 0,398 para
+0,328); no BSP, aumentou (de 0,649 para 1,124). A
+Figura~\ref{fig:densidade} mostra a frequência com que cada posição da grade
+de $128 \times 128$ foi chão ao longo dos mil mapas de cada algoritmo. O CA
+apresenta frequência homogênea em todo o interior, com redução apenas na
+faixa junto à borda. O BSP apresenta um padrão reticulado, com frequências
+mais altas próximas às bordas e aos cantos e faixas de frequência mais baixa
+nas posições onde os primeiros cortes da árvore tendem a ocorrer.
+
+\begin{figure}[htbp]
+	\centering
+	\caption{Frequência de chão por posição em 1.000 mapas de $128 \times 128$ de cada algoritmo}
+	\label{fig:densidade}
+	\includegraphics[width=0.85\textwidth]{imagens/fig5_density_heatmap}
+	\fonte{Elaborado pelo autor (2026).}
+\end{figure}
+
+O BSP não gerou nenhum beco sem saída. No CA, a média de becos sem
+saída cresceu com a área, de 4,9 para 53,9 por mapa, e a limpeza a reduziu
+para valores entre 3,3 e 43,0.
+
+Nos mapas válidos, o comprimento do caminho entre início e fim foi próximo
+nos dois algoritmos. A diferença foi desprezível em $64 \times 64$
+($\delta = 0{,}01$) e em $256 \times 256$ ($\delta = -0{,}06$), e pequena em
+$128 \times 128$ ($\delta = -0{,}27$). A variabilidade, porém, foi maior no
+BSP: o desvio-padrão do comprimento foi de 13 a 71 passos, contra 4 a 5
+passos no CA. A retidão mediana do caminho no CA foi igual a 1 em todas as
+dimensões, isto é, o menor caminho não exigiu desvios em relação à distância
+de Manhattan. No BSP, a retidão mediana foi de 1,00, 0,97 e 0,95, e a média, de 0,95, 0,92
+e 0,91, com efeito
+pequeno em $64 \times 64$ ($\delta = 0{,}31$) e grande nas outras duas
+dimensões ($\delta \geq 0{,}56$).
+
+\subsection{Sensibilidade aos parâmetros}
+\label{subsec:res-sensibilidade}
+
+A Figura~\ref{fig:sensibilidade} apresenta a taxa de validade e a proporção
+média de chão para as nove configurações de cada algoritmo em grade de
+$128 \times 128$, com 500 sementes por configuração, e a
+Tabela~\ref{tab:sensibilidade} detalha os valores.
+
+\begin{figure}[htbp]
+	\centering
+	\caption{Taxa de validade e proporção média de chão por configuração de parâmetros ($128 \times 128$, 500 mapas por configuração)}
+	\label{fig:sensibilidade}
+	\includegraphics[width=\textwidth]{imagens/fig6_sensitivity}
+	\fonte{Elaborado pelo autor (2026).}
+\end{figure}
+
+No CA, a probabilidade inicial de parede $p$ determinou a validade. Com
+$p = 0{,}40$, a taxa ficou entre 89,8\% e 96,4\%; com $p = 0{,}45$, entre
+59,6\% e 73,2\%; com $p = 0{,}50$, entre 2,4\% e 3,6\%. Nessa última faixa, o
+número médio de regiões de chão variou de 24,6 a 44,3, e a maior região
+reuniu pouco mais da metade do chão (52\% a 55\%). O número de iterações
+elevou a validade em todos os valores de $p$, em menor escala: de três para
+sete iterações, o ganho foi de 6,6 pontos percentuais com $p = 0{,}40$ e de
+13,6 pontos com $p = 0{,}45$. Na melhor configuração ($p = 0{,}40$ e sete
+iterações), o intervalo de confiança da taxa de 96,4\% foi de [94,4\%;
+97,7\%], disjunto do intervalo do BSP com 500 mapas válidos em 500, de
+[99,2\%; 100,0\%]. O tempo médio dependeu apenas do número de
+iterações, com 20,2~ms, 33,3~ms e 45,4~ms para três, cinco e sete iterações,
+independentemente de $p$.
+
+No BSP, todas as configurações produziram 100\% de mapas válidos. A
+proporção de chão variou de 0,306 a 0,460, e o tempo médio, de 0,39~ms a
+2,24~ms, e ambos aumentaram com a profundidade máxima da árvore, exceto
+nos casos em que os mapas coincidem, descritos a seguir. A configuração com
+$L_{\min} = 6$ e $d_{\max} = 8$ teve a maior proporção de chão (0,460) e o
+menor coeficiente de variação espacial entre as do BSP (0,266), abaixo do CA
+na configuração padrão (0,354). Duas regiões
+da grade de parâmetros produziram resultados idênticos. Com
+$d_{\max} = 4$, os três valores de $L_{\min}$ geraram os mesmos mapas: com
+no máximo 16 folhas em uma grade de $128 \times 128$, os nós nunca chegam a
+dimensões em que $L_{\min}$ limite o corte, e a sequência de sorteios é a
+mesma. Com $L_{\min} = 16$, as profundidades 6 e 8 também coincidiram: em
+todas as 500 sementes a árvore parou na profundidade 6, porque os nós desse
+nível já não comportam um corte que preserve $L_{\min}$ nos dois filhos.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Resultados do experimento de sensibilidade ($128 \times 128$, 500 mapas por configuração)}
+	\label{tab:sensibilidade}
+	\small
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabular}{llrcrrrr}
+		\hline
+		\textbf{Alg.} & \textbf{Parâmetros} & \textbf{Válidos (\%)} & \textbf{IC 95\% (\%)} & \textbf{Chão} & \textbf{Regiões} & \textbf{CV} & \textbf{Tempo (ms)} \\
+		\hline
+		CA & $p = 0{,}40$; $n = 3$ & 89,8 & [86,8; 92,2] & 0,803 & 2,35 & 0,230 & 20,15 \\
+		 & $p = 0{,}40$; $n = 5$ & 94,4 & [92,0; 96,1] & 0,835 & 1,52 & 0,233 & 32,98 \\
+		 & $p = 0{,}40$; $n = 7$ & 96,4 & [94,4; 97,7] & 0,851 & 1,33 & 0,234 & 45,25 \\
+		 & $p = 0{,}45$; $n = 3$ & 59,6 & [55,2; 63,8] & 0,656 & 9,45 & 0,329 & 20,11 \\
+		 & $p = 0{,}45$; $n = 5$ & 68,2 & [64,0; 72,1] & 0,677 & 5,35 & 0,353 & 33,80 \\
+		 & $p = 0{,}45$; $n = 7$ & 73,2 & [69,2; 76,9] & 0,688 & 3,97 & 0,364 & 45,49 \\
+		 & $p = 0{,}50$; $n = 3$ & 2,4 & [1,4; 4,1] & 0,478 & 44,30 & 0,465 & 20,31 \\
+		 & $p = 0{,}50$; $n = 5$ & 3,2 & [2,0; 5,1] & 0,473 & 30,09 & 0,528 & 33,10 \\
+		 & $p = 0{,}50$; $n = 7$ & 3,6 & [2,3; 5,6] & 0,470 & 24,63 & 0,561 & 45,60 \\
+		\hline
+		BSP & $L_{\min} = 6$; $d_{\max} = 4$ & 100,0 & [99,2; 100,0] & 0,306 & 1,00 & 1,150 & 0,39 \\
+		 & $L_{\min} = 6$; $d_{\max} = 6$ & 100,0 & [99,2; 100,0] & 0,364 & 1,00 & 0,704 & 0,84 \\
+		 & $L_{\min} = 6$; $d_{\max} = 8$ & 100,0 & [99,2; 100,0] & 0,460 & 1,00 & 0,266 & 2,24 \\
+		 & $L_{\min} = 10$; $d_{\max} = 4$ & 100,0 & [99,2; 100,0] & 0,306 & 1,00 & 1,150 & 0,40 \\
+		 & $L_{\min} = 10$; $d_{\max} = 6$ & 100,0 & [99,2; 100,0] & 0,364 & 1,00 & 0,705 & 0,84 \\
+		 & $L_{\min} = 10$; $d_{\max} = 8$ & 100,0 & [99,2; 100,0] & 0,379 & 1,00 & 0,610 & 1,00 \\
+		 & $L_{\min} = 16$; $d_{\max} = 4$ & 100,0 & [99,2; 100,0] & 0,306 & 1,00 & 1,150 & 0,39 \\
+		 & $L_{\min} = 16$; $d_{\max} = 6$ & 100,0 & [99,2; 100,0] & 0,329 & 1,00 & 0,933 & 0,58 \\
+		 & $L_{\min} = 16$; $d_{\max} = 8$ & 100,0 & [99,2; 100,0] & 0,329 & 1,00 & 0,933 & 0,58 \\
+		\hline
+	\end{tabular}
+	\fonte{Elaborado pelo autor (2026).}
+	\nota{IC: intervalo de confiança de Wilson. Chão, regiões, CV e tempo são médias por configuração.}
+\end{table}
+
+
+\section{Discussão}
+\label{sec:discussao}
+
+Esta seção interpreta os resultados à luz das hipóteses formuladas na
+Seção~\ref{sec:introducao} e da literatura apresentada na
+Seção~\ref{sec:referencial}, compara-os com os trabalhos que definem a lacuna
+da pesquisa, reúne a verificação das propriedades atribuídas aos métodos e
+indica as limitações do estudo. Os dados citados vêm da
+Seção~\ref{sec:resultados}.
+
+\subsection{Conectividade (H1)}
+\label{subsec:disc-h1}
+
+A hipótese H1 foi confirmada. O BSP produziu 100\% de mapas válidos em todas
+as dimensões, contra cerca de dois terços do CA, com diferença significativa
+pelo teste exato de Fisher. O resultado do BSP decorre da construção: como
+demonstrado na Subseção~\ref{subsec:bsp}, cada nó interno liga duas subárvores
+já conexas, e o mapa final é uma única região. A medição confirma que a
+implementação preserva essa propriedade, e o resultado deve ser lido como
+garantia estrutural, não como achado estatístico.
+
+No CA, a natureza das falhas é mais informativa que a taxa em si. A maior
+região de chão concentrou de 96,5\% a 99,3\% do espaço navegável, e todos os
+mapas inválidos o foram por desconexão. A invalidez decorre, portanto, de
+bolsões pequenos próximos aos cantos, onde ficam o início ou o fim, e não de
+uma caverna partida em blocos equivalentes. Esse quadro explica por que a taxa
+de validade não variou com a dimensão da grade: a probabilidade de um canto
+cair em um bolsão isolado depende da vizinhança local do canto, e não da área
+total do mapa. O número de regiões cresceu com a área, mas as regiões
+adicionais são pequenas e, na maior parte dos casos, não contêm os pontos de
+início e fim.
+
+A taxa de validade, no entanto, depende da regra de início e fim. Como os
+pontos ficam nos cantos, onde os bolsões isolados do CA se concentram, a regra
+penaliza o CA mais do que uma escolha aleatória de pontos o faria. A
+conectividade entre pares de células, que não usa essa regra, mostra que a
+conclusão de H1 se mantém, mas que a distância entre os algoritmos é menor do
+que a taxa de validade sugere: com pontos de início e fim sorteados entre as
+células de chão, o CA falharia em cerca de 1\% a 6\% dos casos, e não em um
+terço deles.
+
+O comportamento observado corresponde ao relatado por \citeonline{green2019},
+que identificaram ilhas inacessíveis nos mapas gerados por autômato celular, e
+por \citeonline{gellel2020}, que precisaram de etapas corretivas para manter
+as fases completáveis. A variante com limpeza, que adota a mesma correção de
+\citeonline{green2019}, elevou a validade a 100\% com acréscimo de 10\% a
+20\% no tempo e redução pequena na proporção de chão. O efeito $r = -1$ dessa
+redução indica que ela ocorreu em todos os mapas com regiões isoladas, e não
+que tenha sido grande. O teste de McNemar
+mostra que o ganho foi unilateral: a limpeza converteu mapas inválidos em
+válidos e não invalidou nenhum mapa. Como as regiões removidas são pequenas, a
+correção altera pouco a aparência do mapa.
+
+A ressalva necessária vem do experimento de sensibilidade. A validade do CA
+variou de 2,4\% a 96,4\% conforme a probabilidade inicial de parede, e a
+configuração padrão ($p = 0{,}45$) está na faixa de transição, onde pequenas
+mudanças de $p$ produzem grandes mudanças de validade. Mesmo na melhor
+configuração testada ($p = 0{,}40$ e sete iterações), a taxa de 96,4\% ficou
+abaixo da do BSP, com intervalos de confiança disjuntos. A conclusão de H1 se
+mantém, mas a distância entre os algoritmos depende da calibração do CA.
+
+\subsection{Tempo de geração (H2)}
+\label{subsec:disc-h2}
+
+A hipótese H2 foi confirmada com efeito máximo: em todas as dimensões, o
+mapa mais rápido do CA levou mais tempo que o mais lento do BSP. A razão
+entre os tempos médios passou de 36 vezes em $64 \times 64$ para 84 vezes em
+$256 \times 256$: a diferença cresceu com o tamanho do mapa. Esse crescimento
+depende de o BSP manter os parâmetros fixos, com no máximo 64 salas em todas
+as dimensões; não se pode afirmar que ele se mantenha com parâmetros
+proporcionais à área.
+
+A inclinação de 0,97 na escala log-log confirma a análise da
+Subseção~\ref{subsec:ca}: o custo do CA é $\Theta(n \cdot W \cdot H)$, pois
+cada iteração lê as nove posições da vizinhança de todas as células,
+independentemente do conteúdo do mapa. No experimento de sensibilidade, o
+tempo dependeu apenas do número de iterações, e não da probabilidade inicial
+de parede, o que reforça essa leitura.
+
+O BSP cresceu menos que o número de células na faixa testada, com parâmetros
+fixos. O perfil da Subseção~\ref{subsec:res-perfil} indica a causa: o custo
+tem uma parte de construção que, com a profundidade máxima fixa, quase não
+muda entre $128 \times 128$ e $256 \times 256$, e uma parte de escavação que
+cresce menos que as células escritas, porque o custo fixo por linha de
+retângulo passa a ser diluído em salas mais largas. A combinação dessas partes
+explica por que o tempo aumentou apenas 1,8 vez entre as duas maiores
+dimensões, enquanto o número de células de chão aumentou cerca de 3,4 vezes.
+Essa explicação vale para a faixa testada. Como o custo da escavação acompanha
+o número de células escritas, é esperado que, em grades muito maiores, o tempo
+do BSP com parâmetros fixos passe a crescer de forma próxima à linear com a
+área; esse comportamento não foi testado aqui, e a inclinação de 0,66, obtida
+com três dimensões, não deve ser tomada como ordem de crescimento do método.
+
+\citeonline{johnson2010} descrevem o CA como suficientemente barato para
+geração em tempo real, e os resultados não contradizem essa afirmação: mesmo
+em Python puro, um mapa de $64 \times 64$ foi gerado em cerca de 9~ms. A
+diferença entre os algoritmos ganha importância em dois cenários: mapas
+grandes, em que o tempo do CA cresce linearmente com a área, e métodos de
+geração e teste ou baseados em busca, que executam o gerador milhares de vezes
+\cite{togelius2011}. Nesses casos, um fator de 39 a 100 vezes entre o BSP e o
+CA com limpeza se traduz em diferença prática no tempo total de execução.
+
+Os tempos absolutos são específicos do ambiente: uma implementação compilada
+ou vetorizada reduziria os valores dos dois algoritmos. A escolha de Python
+puro para ambos, descrita na Subseção~\ref{subsec:ambiente}, foi feita para
+que a comparação relativa não fosse distorcida por vetorização aplicada a
+apenas um deles. A ordem de crescimento do CA, que é a base de H2, não
+depende da linguagem. A razão numérica entre os algoritmos, ao contrário,
+depende da linguagem, do interpretador e da máquina, e vale para o ambiente
+descrito.
+
+\subsection{Distribuição do espaço navegável (H3)}
+\label{subsec:disc-h3}
+
+A hipótese H3 foi confirmada na configuração padrão. O CA ocupou com chão de
+64\% a 69\% do interior da grade, cerca do dobro do BSP, e foi o único a
+apresentar fragmentação. A ausência de fragmentação no BSP decorre da
+construção, como em H1; a parte informativa dessa comparação é a magnitude
+da fragmentação do CA. Os histogramas da Figura~\ref{fig:chao} não se
+sobrepõem em nenhuma dimensão. A diferença tem origem na forma de cada
+algoritmo: o CA parte de 55\% de chão e a regra de maioria tende a preservar
+e alargar os espaços abertos, enquanto o BSP escava apenas as salas, cada uma
+menor que a sua folha, e corredores de uma célula de largura.
+
+Duas observações qualificam esse resultado. A primeira é que a fragmentação
+do CA, como discutido para H1, é sobretudo residual: os mapas têm uma
+caverna principal que reúne quase todo o chão. A segunda é que a menor
+ocupação e a maior concentração do BSP dependem dos parâmetros. Com os
+parâmetros fixos, o número máximo de salas é o mesmo em todas as dimensões, e
+em $256 \times 256$ a proporção de chão caiu para 0,309 e o coeficiente de
+variação espacial subiu para 1,124. No experimento de sensibilidade, a
+configuração com $L_{\min} = 6$ e $d_{\max} = 8$ elevou a proporção de chão
+do BSP para 0,460 e reduziu o coeficiente de variação para 0,266, valor menor
+que o do CA na mesma dimensão (0,354). A distribuição mais concentrada do BSP
+na configuração padrão é, portanto, efeito da calibração e não uma
+propriedade necessária do método. O mesmo não vale para a proporção de chão:
+nenhuma configuração do BSP se aproximou da ocupação do CA com $p \leq 0{,}45$.
+
+As métricas de caminho mostram um aspecto que a proporção de chão não
+captura. O comprimento do caminho entre início e fim foi semelhante nos dois
+algoritmos, mas a retidão mediana foi 1 no CA em todas as dimensões, enquanto
+no BSP ficou abaixo de 1 nas grades de $128 \times 128$ e $256 \times 256$. Nas cavernas
+abertas do CA, o menor caminho entre os cantos opostos raramente exige
+desvios; no BSP, o percurso é condicionado pela posição das salas e dos
+corredores, e a variabilidade do comprimento foi muito maior. O CA também
+produziu becos sem saída, ausentes no BSP porque todo corredor termina no
+centro de uma sala com lado mínimo de quatro células. Do ponto de vista do jogador, o BSP
+oferece rotas mais estruturadas e variáveis entre mapas, e o CA oferece
+espaços amplos com ramificações curtas. Essas leituras se baseiam em métricas
+diretas, no sentido de \citeonline{togelius2011}; a confirmação de efeitos
+sobre a experiência de jogo exigiria avaliação com jogadores.
+
+A distribuição das métricas também informa sobre a faixa expressiva de cada
+gerador, no sentido de \citeonline{smith2010}. No CA, a dispersão da
+proporção de chão diminuiu com o tamanho da grade, chegando a desvio-padrão de
+0,008 em $256 \times 256$: em mapas grandes, o CA produz ocupação quase
+constante. No BSP, a dispersão do comprimento de caminho foi de 13 a 71
+passos, o que indica maior variação estrutural entre mapas.
+
+\subsection{Comparação com os trabalhos relacionados}
+\label{subsec:disc-relacionados}
+
+Os dois trabalhos que definem a lacuna apontada na Introdução servem de ponto
+de comparação.
+
+\citeonline{salinas2024} avalia cinco métodos de geração de cavernas, entre
+eles o CA e o BSP, por complexidade, abertura, estreitamento e conectividade, e
+aponta o CA como o método de melhor desempenho geral nessas métricas
+\cite[p.~32]{salinas2024}. Os resultados deste trabalho não contradizem essa
+conclusão quanto à forma do espaço: o CA produziu cavernas abertas, com
+ocupação alta e distribuição homogênea (Subseção~\ref{subsec:disc-h3}), o que
+se aproxima da ideia de abertura. A diferença está nos critérios. O trabalho de
+Salinas não mede o tempo de geração; o custo computacional aparece apenas como
+observação qualitativa, para grades maiores, tanto no CA quanto no BSP
+\cite[p.~35, 37]{salinas2024}. Quando se incluem o tempo medido e a validade
+entre início e fim, o BSP leva vantagem (H1 e H2).
+
+A conectividade também é medida de forma diferente nos dois estudos. Salinas
+descarta as regiões menores que 20\% da maior região antes de contar as
+regiões do mapa \cite[p.~25]{salinas2024} e obtém, para o CA, conectividade
+média de cerca de 0,995, contra 1 no BSP \cite[p.~31]{salinas2024}. São
+justamente as regiões pequenas que tornam inválidos os mapas do CA neste
+trabalho (Subseção~\ref{subsec:res-validade}). A proximidade entre os dois
+métodos em Salinas e a diferença de um terço na validade medida aqui são,
+portanto, compatíveis: a primeira ignora os bolsões pequenos, e a segunda é
+sensível a eles quando ficam junto aos cantos. Pela conectividade entre pares,
+que considera todas as regiões, o CA fica abaixo do BSP, que mantém 100\%. O
+método de melhor desempenho geral depende, portanto, de quais critérios entram
+na comparação. Os dois estudos se complementam: o de Salinas mede a forma do
+espaço gerado, e este mede o custo e a garantia de conexão sob as mesmas
+condições de implementação.
+
+\citeonline{niemann2015} organiza os métodos por quadros de vantagens e
+desvantagens extraídos da literatura, sem experimentos próprios. Para o CA, o
+quadro lista como vantagens a versatilidade, a aparência natural, o custo
+computacional baixo, o controle por quatro parâmetros e a possibilidade de
+masmorras infinitas; como desvantagens, o efeito pouco claro dos parâmetros, o
+ajuste por tentativa e erro e as dificuldades em mapas maiores
+\cite[p.~12]{niemann2015}. Para o particionamento do espaço, lista como
+vantagens a implementação simples, a ausência de sobreposição entre salas e a
+facilidade de criar grupos de salas; como desvantagens, o traçado muito
+organizado, a aparência de conteúdo gerado e o controle limitado
+\cite[p.~7]{niemann2015}.
+
+Os resultados concordam com parte desses pontos. O efeito pouco claro dos
+parâmetros do CA aparece no experimento de sensibilidade: a validade variou de
+2,4\% a 96,4\% conforme $p$, e a configuração padrão fica na faixa de
+transição. O traçado organizado do BSP aparece no padrão reticulado da
+Figura~\ref{fig:densidade}, e o controle limitado é compatível com as regiões
+da grade de parâmetros em que valores diferentes produziram os mesmos mapas
+(Subseção~\ref{subsec:res-sensibilidade}).
+
+Em três pontos, os resultados qualificam os quadros. Primeiro, o custo baixo
+atribuído ao CA vale em termos absolutos para mapas pequenos
+(Subseção~\ref{subsec:disc-h2}), mas, em comparação com o BSP, o CA foi de 36
+a 84 vezes mais lento na configuração padrão, e a diferença cresceu com a
+área, com os parâmetros do BSP fixos. Segundo, as dificuldades em mapas maiores, que o quadro associa a
+cavernas desconectadas, aparecem no número de regiões, que cresceu com a
+área, mas não na validade, que não variou com a dimensão, nem na conectividade
+entre pares, que aumentou de 93,9\% para 98,6\%. Terceiro, o quadro do
+particionamento do espaço não menciona a conectividade, que neste trabalho foi
+a principal vantagem medida do BSP (H1). Um quadro qualitativo não registra
+essas magnitudes, e os resultados sugerem que classificações desse tipo devem
+ser lidas como dependentes de parâmetros e de critério de medição.
+
+\subsection{Síntese da verificação}
+\label{subsec:disc-verificacao}
+
+O Quadro~\ref{qua:verificacao} reúne as propriedades que a literatura atribui
+de forma qualitativa ao CA e ao BSP, a evidência medida neste trabalho e o
+veredito. Uma propriedade é considerada confirmada quando os dados a
+sustentam nas condições testadas, qualificada quando se sustenta apenas em
+parte ou sob condições que a fonte não menciona, e compatível quando os dados
+são coerentes com ela sem testá-la diretamente. Das nove propriedades, cinco
+foram confirmadas, uma se mostrou compatível, duas foram qualificadas e uma
+não foi observada na faixa testada. As hipóteses H1 a H3 cobrem a parte
+previsível dessas propriedades; a contribuição do experimento está nas
+magnitudes e nas condições registradas na coluna de evidência.
+
+\begin{quadro}[htbp]
+	\centering
+	\caption{Verificação das propriedades atribuídas ao CA e ao BSP}
+	\label{qua:verificacao}
+	\small
+	\begin{tabular}{|p{0.32\textwidth}|p{0.43\textwidth}|p{0.15\textwidth}|}
+		\hline
+		\textbf{Propriedade (fonte)} & \textbf{Evidência neste trabalho} & \textbf{Veredito} \\
+		\hline
+		CA tem custo computacional baixo \cite{johnson2010}; \cite[p.~12]{niemann2015} &
+		Cerca de 9~ms em $64 \times 64$, em Python puro; de 36 a 84 vezes o tempo do BSP, com crescimento linear na área &
+		Qualificada \\
+		\hline
+		CA pode deixar regiões isoladas \cite{green2019} &
+		Cerca de um terço dos mapas inválidos com início e fim nos cantos; 1,4\% a 6,1\% de pares de células desconectados &
+		Confirmada \\
+		\hline
+		Efeito dos parâmetros do CA é pouco claro \cite[p.~12]{niemann2015} &
+		Validade de 2,4\% a 96,4\% conforme $p$; o valor padrão fica na faixa de transição &
+		Confirmada \\
+		\hline
+		CA tem dificuldades em mapas maiores \cite[p.~12]{niemann2015} &
+		O número de regiões cresceu com a área, mas a validade não variou e a conectividade entre pares aumentou &
+		Qualificada \\
+		\hline
+		Manter a maior região corrige a conectividade do CA \cite{green2019} &
+		100\% de validade, com acréscimo de 10\% a 20\% no tempo e redução de 0,5 a 2,1 pontos percentuais no chão &
+		Confirmada \\
+		\hline
+		BSP garante a ligação entre as salas \cite{shaker2016} &
+		100\% de mapas válidos e uma única região em todos os mapas &
+		Confirmada, por construção \\
+		\hline
+		BSP tem traçado regular \cite[p.~7]{niemann2015} &
+		Padrão reticulado na frequência de chão; CV maior que o do CA na configuração padrão &
+		Confirmada \\
+		\hline
+		BSP oferece controle limitado \cite[p.~7]{niemann2015} &
+		Regiões da grade de parâmetros com mapas idênticos &
+		Compatível \\
+		\hline
+		BSP exige tempo elevado em grades grandes \cite[p.~37]{salinas2024} &
+		Com parâmetros fixos, o tempo cresceu menos que a área até $256 \times 256$ (inclinação de 0,66) &
+		Não observada na faixa testada \\
+		\hline
+	\end{tabular}
+	\fonte{Elaborado pelo autor (2026).}
+\end{quadro}
+
+\subsection{Relação entre os resultados}
+\label{subsec:disc-tradeoff}
+
+Os resultados de H1, H2 e H3 descrevem uma escolha entre garantia estrutural
+e aparência. O BSP entrega conectividade garantida, tempo baixo com
+crescimento menor que o linear na faixa testada e nenhum beco sem saída, ao
+custo de um traçado regular de salas e corredores, visível no padrão
+reticulado da Figura~\ref{fig:densidade}, e de menor ocupação do espaço. O CA
+entrega espaços orgânicos, ocupação alta e distribuição homogênea, ao custo de
+tempo linear na área e de cerca de um terço de mapas inválidos. A variante com
+limpeza resolve a conectividade com custo adicional moderado, mas permanece de
+39 a 100 vezes mais lenta que o BSP.
+
+Para um projeto de jogo, isso se traduz em um critério de escolha: quando a
+conectividade e o custo são prioritários, ou quando o gerador é executado
+muitas vezes, o BSP é a opção indicada; quando a aparência de caverna é um
+requisito, o CA deve ser usado com etapa de limpeza e com a probabilidade
+inicial de parede calibrada. A combinação dos dois, como nas abordagens
+híbridas de \citeonline{gellel2020}, é uma alternativa quando se deseja
+estrutura global com contornos orgânicos.
+
+\subsection{Limitações}
+\label{subsec:limitacoes}
+
+Os resultados devem ser lidos dentro de sete limitações. Primeiro, todos os
+tempos foram medidos em uma única máquina, em Python puro e em uma única
+execução de cada experimento, sob um sistema operacional de uso geral, sujeito
+a interrupções; o CA e o CA com limpeza foram medidos em execuções separadas
+(Subseção~\ref{subsec:ambiente}). O resultado transferível é a ordem de
+crescimento do CA; a razão numérica entre os algoritmos depende da linguagem,
+do interpretador e da máquina. Além disso, o ajuste da ordem de crescimento
+usa apenas três dimensões de grade, todas quadradas. Segundo, os valores
+padrão dos parâmetros foram escolhidos sem calibração prévia e permaneceram
+fixos em todas as dimensões, o que afeta em especial a validade do CA, com
+$p = 0{,}45$ na faixa de transição, e o BSP em $256 \times 256$.
+Terceiro, a regra de início e fim em cantos opostos é uma escolha entre várias
+possíveis, e outras regras alterariam a taxa de validade do CA, como mostra a
+conectividade entre pares de células (Subseção~\ref{subsec:res-validade}).
+Quarto, as métricas de caminho do CA consideram apenas os mapas válidos,
+cerca de dois terços da amostra, o que restringe a comparação de caminho a um
+subconjunto selecionado. Quinto, o CA e o BSP recebem as mesmas sementes; as
+amostras foram tratadas como independentes com base na correlação desprezível
+entre suas métricas (Subseção~\ref{subsec:caracterizacao}), e não por
+construção. Sexto, cada algoritmo foi avaliado em uma única variante: uma
+regra de transição do CA e corredores em L de largura unitária no BSP.
+Sétimo, a
+avaliação usou apenas métricas calculadas sobre o mapa, sem testes com
+jogadores, de modo que conclusões sobre a qualidade percebida dos mapas não
+podem ser extraídas deste estudo.
+
+\section{Considerações finais}
+\label{sec:consideracoes}
+
+Este trabalho investigou em que medida o Autômato Celular e o \textit{Binary
+Space Partitioning} diferem quanto ao tempo de geração, à garantia de
+conectividade entre início e fim e à distribuição do espaço navegável em
+masmorras bidimensionais geradas em grade. Para responder a essa questão, os
+dois algoritmos foram implementados sobre a mesma estrutura de dados e na
+mesma linguagem, e avaliados em 18.000 mapas distribuídos em três
+experimentos, com critério de validade comum e tratamento estatístico por
+testes não paramétricos, pareados quando as amostras compartilhavam a semente,
+e tamanhos de efeito.
+
+As três hipóteses, deduzidas das propriedades que a literatura atribui aos
+dois métodos, foram confirmadas na configuração padrão, com magnitude e
+limites medidos. O BSP produziu
+100\% de mapas válidos, contra cerca de 67\% do CA sem pós-processamento,
+confirmando H1; pela probabilidade de conexão entre pares de células, que
+não depende da regra de início e fim, o CA ficou entre 93,9\% e 98,6\%. Em
+Python puro, nesta máquina e com os parâmetros do BSP fixos, o CA foi de 36
+a 84 vezes mais lento que o BSP, com tempo
+linear no número de células, confirmando H2. O CA ocupou cerca do dobro do
+espaço com chão e foi o único a apresentar fragmentação, confirmando H3.
+Os experimentos complementares delimitam essas conclusões: a validade do CA
+depende fortemente da probabilidade inicial de parede, a limpeza das regiões
+isoladas corrige a conectividade com custo adicional de 10\% a 20\%, e a
+ocupação e a concentração espacial do BSP dependem da profundidade da árvore
+e do tamanho mínimo das folhas.
+
+Os objetivos propostos foram atingidos: os geradores foram implementados em
+condições equivalentes, o critério de validade foi definido de forma
+independente dos algoritmos, as métricas foram medidas em amostras grandes
+com sementes controladas, as hipóteses foram testadas e a sensibilidade aos
+parâmetros foi avaliada. O resultado prático é um critério de escolha
+fundamentado em medidas: o BSP para cenários que exigem conectividade
+garantida e baixo custo, e o CA com limpeza para cenários que exigem
+aparência orgânica.
+
+Os resultados confirmam e qualificam, com valores medidos sob condições
+controladas, a caracterização dos dois métodos discutida no referencial
+teórico. Das nove propriedades verificadas, cinco foram confirmadas, uma se
+mostrou compatível, duas foram qualificadas e uma não foi observada na faixa
+testada. O autômato celular se mostrou um método de aparência orgânica,
+barato em termos absolutos para mapas pequenos, mas dezenas de vezes mais
+custoso que o BSP nas condições testadas e sem garantia de conectividade, e o particionamento binário como método que troca
+liberdade de forma por estrutura garantida. A partir das limitações
+apontadas, trabalhos futuros podem escalar os parâmetros com o tamanho da
+grade, testar mais dimensões para estimar a ordem de crescimento, repetir as
+medições em implementação compilada, avaliar variantes híbridas e incluir
+testes com jogadores para relacionar as métricas à experiência de jogo.
+
+\bookmarksetup{startatroot}
+\postextual
+
+\bibliography{referencias}
+
+\end{document}

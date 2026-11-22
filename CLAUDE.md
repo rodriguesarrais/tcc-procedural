@@ -54,3 +54,9 @@ uv run python -m pcg.render.viewer
   batches, CSV, `environment.json`), `report.py` (tables, tests, figures).
 - `src/pcg/render/`: `png.py` (PNG export), `viewer.py` (pygame-ce viewer).
 - `scripts/`: CLI entry points. `tests/`: pytest suite.
+
+## Article
+
+The TCC article is in `paper/` (single `main.tex`, abnTeX2, Portuguese). Read
+`paper/CLAUDE.md` before editing it. Numbers in the article come from `results/`; when the
+code or data change, the article must be updated to match.
