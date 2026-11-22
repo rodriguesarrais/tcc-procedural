@@ -61,54 +61,39 @@ conectividade e distribuição espacial").
   27 Wilcoxon, 6 Fisher, 3 McNemar. Alpha 5%.
 - The 9 metrics are `TEST_METRICS` in `src/pcg/experiments/report.py`.
 
-**Gap in the code:** `report.py` today runs Mann-Whitney and Fisher on *every* pair,
-including CA × CA com limpeza, with one Holm family each. It has no Wilcoxon and no
-McNemar. To match the text, change `comparison_tests`/`validity_tests` to skip the
-`ca`/`ca_cleanup` pair, add paired Wilcoxon and exact McNemar tables
-(`tests_wilcoxon_paired`, `tests_mcnemar_validity`), pair rows by `seed`, and add tests in
-`tests/test_report.py`. Analysis code may use SciPy; generator code may not.
+Implemented in `report.py` (`INDEPENDENT_PAIRS`, `PAIRED_PAIRS`,
+`wilcoxon_paired_tests`, `mcnemar_validity_tests`); tables `tests_wilcoxon_paired` and
+`tests_mcnemar_validity`. A single Holm family of 90 tests changes no conclusion at 5%.
+`scripts/pair_connectivity.py` and `scripts/profile_bsp.py` exist (logic in
+`pcg.experiments.pairs` and `pcg.experiments.bsp_profile`, tested in
+`tests/test_auxiliary.py`).
 
-**Missing scripts:** the text cites `scripts/pair_connectivity.py` (P_par, Equação
-`eq:par`: sum of squared component sizes / |F|², regenerating the main-experiment maps
-from seeds, outside the timed interval) and `scripts/profile_bsp.py` (BSP time split into
-carving vs. tree/rooms/corridor pairing, plus counts of cells and rectangle rows carved,
-1,000 seeds per size). Neither exists in `scripts/`. Ask the user whether they exist
-elsewhere before writing them; if writing them, follow the root `CLAUDE.md` rules and do
-not touch the generators' behaviour.
+## Status (2026-11-22, branch `paper-final`)
 
-## Current task (handoff from 2026-11-19)
+Data: clean run on 2026-11-22 15:39-15:54 UTC on the user's desktop (i5-11400F, Windows 11,
+CPython 3.12.13, commit `a53a552` for the generators), BSP profile right after on the same
+machine. The same CA maps had medians 32.76 vs 32.80 ms in main vs sensitivity (0.1%). An
+earlier run that day was discarded as unstable (21%); the article says so in "Ambiente
+experimental". **Timing numbers come only from that desktop run. Do not re-run the
+experiments on another computer** unless the user asks for a full re-run; `results/` is
+not in git, so on another computer the CSVs are absent and must be copied by the user.
 
-The experiments are being re-run on the user's current computer. All time-dependent
-numbers and the "Ambiente experimental" subsection must be updated from the new data.
-Validity and space numbers only change if the seeds or the code changed.
+Done in `main.tex`: all numbers recomputed; no `\pendente` left; board-review mandatory
+fixes (Results report only, time claims qualified, conclusion contradiction fixed, seven
+limitations, sensitivity table, parameter and Holm justification); verification framing
+(Introdução paragraph, Caracterização, subsection "Síntese da verificação" with Quadro 1:
+5 confirmed, 1 compatible, 2 qualified, 1 not observed). Resumo 246 words, abstract 239.
+Compiles with tectonic: 32 pages, no undefined references.
 
-1. Get data: `results/raw/` (main, sensitivity, cleanup CSVs and `environment.json`).
-   If empty, ask the user to run the experiments or send the results. Do not invent data.
-2. "Ambiente experimental": replace CPU, RAM, OS/kernel, CPython version, commit, run dates
-   with `environment.json` and `git log`. The old text says Intel Core i5-13420H, Linux,
-   CPython 3.12.14, commit `a53a552`, 6–7 Oct 2026.
-3. BSP profile: ask the user if `profile_bsp.py` ran on the same new machine.
-   - Yes: delete the "executada em máquina diferente…" caveat and its `\pendente`, the
-     caveat paragraph at the start of "Perfil do tempo do BSP", and the profile part of
-     Limitação 1. Profile ms can then be compared with the time table.
-   - No: keep the caveat and fill the `\pendente` with that machine's data.
-4. Recompute and replace: time table (mean, SD, median, 95% CI), CA/BSP ratios (old 37,
-   43, 94×), log-log slopes (old 0.99 CA, 1.00 CA com limpeza, 0.66 BSP), BSP growth
-   between sizes (old 3.4 and 1.8), cleanup overhead (old 14/16/17%), sensitivity times
-   (old 26.4/43.1/59.6 ms; BSP 0.46–2.74 ms), validity (old CA 66.4–67.7%), regions,
-   largest region, P_par, floor ratio, CV, dead ends, path length and straightness,
-   sensitivity table values, BSP profile fractions and ratios. The CA–BSP comparison in
-   Discussão uses "40 a 110 vezes" for CA com limpeza × BSP: recompute it too.
-5. Run Wilcoxon and McNemar on real data; fill the red `\pendente` in "Distribuição do
-   espaço navegável" (r and p_Holm) and adjust the "a limpeza reduz pouco o chão" wording
-   if the effect size says otherwise. Old McNemar counts: 323, 336, 331 discordant pairs,
-   none the other way.
-6. Re-check H1–H3 are still confirmed; adjust thresholds in the text if needed.
-7. Re-check the profile-based explanation of BSP growth (old: cells written ×3.2, rows
-   carved ×1.9 from 128 to 256) and the identical-map cases in sensitivity
-   (d_max = 4 with any L_min; L_min = 16 with d_max 6 and 8).
-8. Recount resumo and abstract words (≤ 250).
-9. Give the user a list of every change (section + old → new value).
+Still open (user):
+- Check `kerby2014`, `mcnemar1947`, `wilcoxon1945`, the "Artigo 3" of `gellel2020`; add
+  DOI or "Disponível em" where available; URL for `romano2006`.
+- Ask the advisor: citation case (NBR 10520:2023 vs iCEV template uppercase) and the new
+  framing (Quadro 1, Introdução paragraph).
+- Proofreading by a Letras professional with a certificate attached (manual requirement).
+- Check that "11.ª geração" renders correctly in the PDF.
+- Desirable, not done: 2022-2026 peer-reviewed references, related-work subsection in the
+  Referencial, test across grid sizes, title without the acronym.
 
 ## Related-work sources (read 2026-11-22 from the full PDFs)
 
@@ -128,9 +113,9 @@ Validity and space numbers only change if the seeds or the code changed.
   project root needs `abntex2.cls`, `abntex2cite.sty`, `abntex2abrev.sty`,
   `abntex2-alf.bst` (from github.com/abntex/abntex2) or `tlmgr install abntex2`. `babel`
   Portuguese, `memoir` and `bookmark` may also be missing.
-- Locally (Windows), check first: `pdflatex --version` and `kpsewhich abntex2.cls`. If
-  available: `pdflatex main && bibtex main && pdflatex main && pdflatex main` inside
-  `paper/`. Read the `.log` for undefined references/citations and overfull boxes.
+- Locally: `tectonic --keep-logs main.tex` inside `paper/` (downloads packages on first
+  run, runs bibtex itself). Read `main.log` for undefined references and overfull boxes.
+  The preamble defines the `quadro` float only if abnTeX2 lacks it.
 - A PDF built without Portuguese `babel` is only a preview; the final PDF comes from
   Overleaf.
 - LaTeX build files (`*.aux *.log *.bbl *.blg *.out *.toc *.pdf`) are not versioned.
