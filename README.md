@@ -1,265 +1,302 @@
-# Procedural 2D Dungeon Generation: Cellular Automata vs. Binary Space Partitioning
+# Geração Procedural de Masmorras 2D: Autômatos Celulares vs. Particionamento Binário do Espaço
 
-Reproducible experimental environment for an undergraduate thesis (TCC) comparing two
-procedural generators of 2D tile-grid dungeons:
+Ambiente experimental reproduzível para um Trabalho de Conclusão de Curso (TCC) que
+compara dois geradores procedurais de masmorras 2D em grade de células:
 
-- **Cellular Automaton (CA)**: organic, cave-like maps.
-- **Binary Space Partitioning (BSP)**: rooms connected by corridors.
+- **Autômato Celular (CA)**: mapas orgânicos, semelhantes a cavernas.
+- **Particionamento Binário do Espaço (BSP)**: salas conectadas por corredores.
 
-The software generates thousands of maps with controlled seeds and measures, per map,
-the generation time, the validity (start and end connected, checked with BFS) and the
-distribution of usable space. Results are exported as CSV files, statistical tables,
-article-ready figures (PNG, 300 dpi) and visual samples. It is a research instrument,
-not a game.
+O software gera milhares de mapas com sementes controladas e mede, para cada mapa,
+o tempo de geração, a validade (início e fim conectados, verificados por BFS) e a
+distribuição do espaço utilizável. Os resultados são exportados como arquivos CSV,
+tabelas estatísticas, figuras prontas para publicação (PNG, 300 dpi) e amostras
+visuais. Trata-se de um instrumento de pesquisa, não de um jogo.
 
-## Research questions
+## Perguntas de pesquisa
 
-1. Which algorithm generates maps faster, and how does time grow with grid size?
-2. What is the rate of valid maps of each algorithm without post-processing?
-3. How does each algorithm distribute usable space (amount, fragmentation and
-   position of floor cells on the grid)?
+1. Qual algoritmo gera mapas mais rapidamente e como o tempo cresce com o tamanho da grade?
+2. Qual é a taxa de mapas válidos de cada algoritmo sem pós-processamento?
+3. Como cada algoritmo distribui o espaço utilizável (quantidade, fragmentação e
+   posição das células de chão na grade)?
 
-## Setup
+## Configuração
 
-Requirements: Python 3.12+ and [uv](https://docs.astral.sh/uv/).
+Requisitos: Python 3.12+ e [uv](https://docs.astral.sh/uv/).
 
 ```bash
-uv sync          # creates .venv and installs all dependencies
-uv run pytest    # runs the test suite
+uv sync          # cria o .venv e instala todas as dependências
+uv run pytest    # executa a suíte de testes
 ```
 
-Without uv: `python -m venv .venv`, activate it, then `pip install -e . pytest`.
+Sem uv: `python -m venv .venv`, ative o ambiente e execute
+`pip install -e . pytest`.
 
-## Reproducing the experiments
+## Reprodução dos experimentos
 
-Every step is a single command. Outputs go to `results/` (ignored by git; everything
-there is regenerated from the seeds).
+### Um comando
 
-| Step | Command | Output |
+`scripts/run_all.py` executa o fluxo na ordem; o `Makefile` oferece comandos mais curtos.
+Onde `make` não estiver disponível, use `uv run python scripts/run_all.py <etapas>`.
+
+| Comando | O que faz |
+|---|---|
+| `make` | Executa `uv sync`, os testes e compila e verifica o artigo (sem novas medições de tempo) |
+| `make test` | Executa pytest |
+| `make experiments` | Executa os experimentos cronometrados (principal, sensibilidade e limpeza), o perfil BSP e uma verificação de estabilidade dos tempos. Sobrescreve `results/raw`; execute em uma máquina ociosa |
+| `make analysis` | Gera tabelas, figuras e conectividade dos pares a partir de `results/raw` (a conectividade dos pares é lenta) |
+| `make paper` | Copia as figuras para `paper/imagens`, compila com tectonic (ignorado se não estiver instalado) e verifica se não há `\pendente`, se resumo/abstract têm no máximo 250 palavras e se não há referências indefinidas |
+| `make all` | Executa todas as etapas acima, em ordem |
+
+A verificação de estabilidade compara os mesmos mapas (CA e BSP, 128x128, sementes
+0-499, configurações padrão) nos experimentos principal e de sensibilidade, e sinaliza
+diferenças superiores a 2% entre os tempos medianos.
+
+### Etapas individuais
+
+Cada etapa também pode ser executada com um único comando. Os arquivos da execução
+apresentada no artigo estão versionados; `results/ENVIRONMENT.md` documenta a máquina e
+o software usados. Uma nova execução os sobrescreve.
+
+| Etapa | Comando | Saída |
 |---|---|---|
-| Main experiment (2 algorithms x 3 sizes x 1,000 seeds) | `uv run python scripts/run_experiments.py --experiment main` | `results/raw/main.csv` |
-| Sensitivity experiment (18 configs x 500 seeds at 128x128) | `uv run python scripts/run_experiments.py --experiment sensitivity` | `results/raw/sensitivity.csv` |
-| CA + cleanup experiment (optional) | `uv run python scripts/run_experiments.py --experiment cleanup` | `results/raw/cleanup.csv` |
-| All three experiments | `uv run python scripts/run_experiments.py --experiment all` | all of the above |
-| Tables and figures | `uv run python scripts/make_figures.py` | `results/tables/`, `results/figures/` |
-| Sample maps | `uv run python scripts/export_samples.py --n 4 --size 128` | `results/samples/` |
-| Interactive viewer | `uv run python -m pcg.render.viewer` | window |
+| Experimento principal (2 algoritmos x 3 tamanhos x 1.000 sementes) | `uv run python scripts/run_experiments.py --experiment main` | `results/raw/main.csv` |
+| Experimento de sensibilidade (18 configurações x 500 sementes em 128x128) | `uv run python scripts/run_experiments.py --experiment sensitivity` | `results/raw/sensitivity.csv` |
+| Experimento CA + limpeza (opcional) | `uv run python scripts/run_experiments.py --experiment cleanup` | `results/raw/cleanup.csv` |
+| Os três experimentos | `uv run python scripts/run_experiments.py --experiment all` | todos os arquivos acima |
+| Tabelas e figuras | `uv run python scripts/make_figures.py` | `results/tables/`, `results/figures/` |
+| Mapas de exemplo | `uv run python scripts/export_samples.py --n 4 --size 128` | `results/samples/` |
+| Visualizador interativo | `uv run python -m pcg.render.viewer` | janela |
 
-Each run also writes `results/raw/environment.json` (Python version, OS, CPU, RAM, date,
-git commit and the experiment parameters), keyed by experiment name.
+Cada execução também grava `results/raw/environment.json` (versão do Python, sistema
+operacional, CPU, RAM, data, commit do Git e parâmetros do experimento), indexado pelo
+nome do experimento.
 
-Useful options:
+Opções úteis:
 
-- `run_experiments.py --seeds 10 --sizes 64 128` runs a quick subset (seeds 0-9).
-  `--seed-start`, `--warmup` and `--out-dir` are also available; sizes accept `128` or `160x90`.
-- `make_figures.py --lang en` switches figure labels to English (default: Portuguese).
-  `--density-seeds 200` speeds up figure 5 during drafts.
-- `export_samples.py --components` also saves a PNG colouring each connected component.
+- `run_experiments.py --seeds 10 --sizes 64 128` executa um subconjunto rápido
+  (sementes 0-9). `--seed-start`, `--warmup` e `--out-dir` também estão disponíveis;
+  os tamanhos aceitam `128` ou `160x90`.
+- `make_figures.py --lang en` altera os rótulos das figuras para inglês (padrão:
+  português). `--density-seeds 200` acelera a figura 5 durante testes.
+- `export_samples.py --components` também salva um PNG colorindo cada componente conectado.
 
-Reference run times on a 2.1 GHz Xeon (CPython 3.12): main experiment ~5 min,
-sensitivity ~4 min, cleanup ~5 min, figures ~1 min.
+Tempos de referência em um Xeon de 2,1 GHz (CPython 3.12): experimento principal
+~5 min, sensibilidade ~4 min, limpeza ~5 min e figuras ~1 min.
 
-**Timing protocol.** Run the experiments on an otherwise idle machine and keep the
-`environment.json` with the results. Absolute times depend on the hardware; the
-comparison between algorithms within one run is what the analysis relies on.
+**Protocolo de tempo.** Execute os experimentos em uma máquina ociosa e mantenha o
+`environment.json` junto aos resultados. Os tempos absolutos dependem do hardware;
+a análise depende da comparação entre os algoritmos dentro da mesma execução.
 
-## Project layout
+## Estrutura do projeto
 
 ```
 src/pcg/
-  grid.py                  Grid model (WALL = 0, FLOOR = 1, linear bytearray)
-  endpoints.py             Start/end placement rule
+  grid.py                  Modelo de grade (WALL = 0, FLOOR = 1, bytearray linear)
+  endpoints.py             Regra de posicionamento do início e do fim
   generators/
-    base.py                Generator protocol, config ids
-    cellular.py            Cellular Automaton ("ca")
-    bsp.py                 Binary Space Partitioning ("bsp")
-    cleanup.py             CA + largest-component cleanup ("ca_cleanup")
+    base.py                Protocolo dos geradores e IDs das configurações
+    cellular.py            Autômato Celular ("ca")
+    bsp.py                 Particionamento Binário do Espaço ("bsp")
+    cleanup.py             CA + limpeza da maior componente ("ca_cleanup")
   analysis/
-    connectivity.py        Iterative BFS, shortest path, connected components
-    metrics.py             Per-map metrics
+    connectivity.py        BFS iterativo, caminho mais curto e componentes conectadas
+    metrics.py             Métricas por mapa
   render/
-    png.py                 PNG export with start/end/path/component overlays
-    viewer.py              Interactive pygame-ce viewer
+    png.py                 Exportação PNG com início, fim, caminho e componentes
+    viewer.py              Visualizador interativo pygame-ce
   experiments/
-    config.py              Experiment definitions (main, sensitivity, cleanup)
-    runner.py              Timed batches, CSV and environment metadata
-    report.py              Statistics, tables and figures
-scripts/                   Command-line entry points
-tests/                     pytest suite
-results/                   Generated outputs (raw/, tables/, figures/, samples/)
+    config.py              Definições dos experimentos (main, sensitivity, cleanup)
+    runner.py              Lotes medidos, CSV e metadados do ambiente
+    report.py              Estatísticas, tabelas e figuras
+scripts/                   Pontos de entrada da interface de linha de comando
+tests/                     Suíte de testes pytest
+results/                   Saídas geradas (raw/, tables/, figures/, samples/)
 ```
 
-## Method
+## Método
 
-### Grid
+### Grade
 
-A `Grid` is a single `bytearray` of `width x height` cells indexed by `y * width + x`,
-with `WALL = 0` and `FLOOR = 1`. Both generators use this structure and write cells one
-at a time through direct indices, so neither algorithm receives a storage or
-vectorisation advantage. The outer border is always `WALL` at the end of generation.
-The generator code is pure Python; NumPy and pandas appear only in the analysis layer.
+Um `Grid` é um único `bytearray` com `width x height` células, indexadas por
+`y * width + x`, em que `WALL = 0` e `FLOOR = 1`. Ambos os geradores usam essa estrutura
+e escrevem as células uma a uma por meio de índices diretos, portanto nenhum algoritmo
+recebe vantagem de armazenamento ou vetorização. A borda externa é sempre `WALL` ao final
+da geração. O código dos geradores é Python puro; NumPy e pandas aparecem apenas na
+camada de análise.
 
-Every generator takes its parameters in a frozen dataclass and exposes
-`generate(width, height, seed) -> Grid`, drawing numbers only from a local
-`random.Random(seed)`. The same seed and config always produce the same grid.
+Cada gerador recebe seus parâmetros em uma dataclass imutável e expõe
+`generate(width, height, seed) -> Grid`, sorteando números apenas de um
+`random.Random(seed)` local. A mesma semente e configuração sempre produzem a mesma grade.
 
-### Cellular Automaton (`ca`)
+### Autômato Celular (`ca`)
 
-| Parameter | Default | Meaning |
+| Parâmetro | Padrão | Significado |
 |---|---|---|
-| `fill_prob` | 0.45 | Initial probability of a cell being wall |
-| `iterations` | 5 | Number of smoothing steps |
-| `wall_threshold` | 5 | A cell becomes wall if its 3x3 neighbourhood (itself included) holds at least this many walls |
+| `fill_prob` | 0.45 | Probabilidade inicial de uma célula ser parede |
+| `iterations` | 5 | Número de etapas de suavização |
+| `wall_threshold` | 5 | Uma célula vira parede se sua vizinhança 3x3 (incluindo ela) tiver pelo menos essa quantidade de paredes |
 
-1. Interior cells are wall with probability `fill_prob`, otherwise floor. Border cells
-   start as wall and draw no random numbers.
-2. `iterations` smoothing steps with a double buffer. Cells outside the grid count as
-   walls. Border cells are computed by the same rule (with bounds checks); the border is
-   forced to wall only at the end, as specified.
-3. The border is forced to wall.
+1. Células internas são paredes com probabilidade `fill_prob`; caso contrário, são chão.
+   Células da borda começam como parede e não sorteiam números aleatórios.
+2. São realizadas `iterations` etapas de suavização com buffer duplo. Células fora da
+   grade contam como paredes. Células da borda são calculadas pela mesma regra, com
+   verificações dos limites; a borda é forçada a parede apenas ao final, conforme
+   especificado.
+3. A borda é forçada a parede.
 
-No post-processing is applied: fragmentation into disconnected caves is one of the
-measured behaviours.
+Nenhum pós-processamento é aplicado: a fragmentação em cavernas desconectadas é um dos
+comportamentos medidos.
 
-### Binary Space Partitioning (`bsp`)
+### Particionamento Binário do Espaço (`bsp`)
 
-| Parameter | Default | Meaning |
+| Parâmetro | Padrão | Significado |
 |---|---|---|
-| `min_leaf_size` | 10 | Smallest width/height of a leaf |
-| `max_depth` | 6 | Maximum tree depth |
-| `split_ratio_range` | (0.4, 0.6) | Range of the relative cut position |
-| `room_margin` | 1 | Minimum gap between a room and its leaf edges |
-| `min_room_size` | 4 | Smallest room side |
-| `corridor_width` | 1 | Corridor width |
+| `min_leaf_size` | 10 | Menor largura/altura de uma folha |
+| `max_depth` | 6 | Profundidade máxima da árvore |
+| `split_ratio_range` | (0.4, 0.6) | Intervalo da posição relativa do corte |
+| `room_margin` | 1 | Distância mínima entre uma sala e as bordas da folha |
+| `min_room_size` | 4 | Menor lado de uma sala |
+| `corridor_width` | 1 | Largura do corredor |
 
-1. The root is the grid minus its 1-cell border.
-2. A node becomes a leaf at `max_depth` or when no orientation can be cut without a child
-   smaller than `min_leaf_size`. Orientation: vertical if width/height > 1.25,
-   horizontal if height/width > 1.25, otherwise random; if the drawn orientation is not
-   feasible the other one is used. The cut position is drawn uniformly from
-   `split_ratio_range` and clamped so that both children keep at least `min_leaf_size`.
-3. Each leaf receives one room with uniformly drawn size (at least `min_room_size`) and
-   position, respecting `room_margin`.
-4. Bottom-up connection: for every internal node, the centre of a random room of the left
-   subtree is joined to the centre of a random room of the right subtree by an L-shaped
-   corridor (horizontal-first or vertical-first, drawn at random).
-5. The border is forced to wall.
+1. A raiz é a grade menos sua borda de uma célula.
+2. Um nó vira folha em `max_depth` ou quando nenhuma orientação pode ser cortada sem
+   gerar um filho menor que `min_leaf_size`. Orientação: vertical se largura/altura >
+   1,25, horizontal se altura/largura > 1,25; caso contrário, aleatória. Se a orientação
+   sorteada não for viável, a outra é usada. A posição do corte é sorteada
+   uniformemente em `split_ratio_range` e limitada para que ambos os filhos mantenham
+   pelo menos `min_leaf_size`.
+3. Cada folha recebe uma sala com tamanho sorteado uniformemente (pelo menos
+   `min_room_size`) e posição, respeitando `room_margin`.
+4. Conexão ascendente: para cada nó interno, o centro de uma sala aleatória da subárvore
+   esquerda é unido ao centro de uma sala aleatória da subárvore direita por um corredor
+   em formato de L (horizontal primeiro ou vertical primeiro, sorteado aleatoriamente).
+5. A borda é forçada a parede.
 
-By induction every subtree is connected, so every BSP map is connected by construction.
-A validity rate of 100% is therefore expected; it is a finding to discuss (structural
-guarantee vs. organic appearance), not a flaw of the experiment.
+Por indução, toda subárvore é conectada, portanto cada mapa BSP é conectado por
+construção. Uma taxa de validade de 100% é, por isso, esperada; esse é um resultado a
+ser discutido (garantia estrutural versus aparência orgânica), não uma falha do
+experimento.
 
-### CA + cleanup (`ca_cleanup`, optional variant)
+### CA + limpeza (`ca_cleanup`, variante opcional)
 
-The standard CA followed by keeping only the largest 4-connected floor region (ties go to
-the region found first in row-major order). The cleanup is part of the algorithm, so its
-cost is included in the measured time. This quantifies the cost of the correction
-against the validity it buys.
+CA padrão seguido pela retenção apenas da maior região de chão 4-conectada (empates vão
+para a região encontrada primeiro em ordem linha a linha). A limpeza faz parte do
+algoritmo, portanto seu custo é incluído no tempo medido. Isso quantifica o custo da
+correção em relação à validade que ela proporciona.
 
-### Start and end placement
+### Posicionamento de início e fim
 
-The rule is identical for all generators and deliberately ignores connectivity (choosing
-"the farthest reachable cell" would make every map valid by construction):
+A regra é idêntica para todos os geradores e deliberadamente ignora a conectividade
+(escolher "a célula alcançável mais distante" tornaria todos os mapas válidos por
+construção):
 
-- **Start**: the floor cell closest (Euclidean distance) to the top-left corner.
-- **End**: the floor cell closest to the bottom-right corner, excluding the start cell.
-- Ties: smaller `y`, then smaller `x`.
-- A map with fewer than two floor cells is invalid (`no_floor`).
+- **Início**: a célula de chão mais próxima (distância euclidiana) do canto superior esquerdo.
+- **Fim**: a célula de chão mais próxima do canto inferior direito, excluindo o início.
+- Empates: menor `y` e depois menor `x`.
+- Um mapa com menos de duas células de chão é inválido (`no_floor`).
 
-### Metrics (one CSV row per map)
+### Métricas (uma linha CSV por mapa)
 
-| Column | Meaning |
+| Coluna | Significado |
 |---|---|
-| `algorithm`, `width`, `height`, `seed`, `config_id` | Identification (`config_id` lists every parameter, e.g. `fill_prob=0.45;iterations=5;wall_threshold=5`) |
-| `gen_time_ms` | Time of `generate(...)` only (no BFS, no metrics) |
-| `valid` | Start and end exist and are connected |
-| `invalid_reason` | `none`, `no_floor` or `disconnected` |
-| `path_length` | BFS distance from start to end (empty if invalid) |
-| `path_straightness` | Manhattan distance start-end / `path_length` |
-| `floor_ratio` | Floor cells / interior (non-border) cells |
-| `num_components` | Number of disconnected floor regions (4-neighbourhood) |
-| `largest_component_ratio` | Largest region / total floor |
-| `reachable_ratio` | Floor reachable from the start / total floor |
-| `dead_ends` | Floor cells with exactly one floor neighbour (4-neighbourhood) |
-| `spatial_cv` | Coefficient of variation (population std / mean) of floor density over 8x8 blocks of the full grid; low = floor spread evenly, high = floor concentrated |
+| `algorithm`, `width`, `height`, `seed`, `config_id` | Identificação (`config_id` lista todos os parâmetros, por exemplo `fill_prob=0.45;iterations=5;wall_threshold=5`) |
+| `gen_time_ms` | Tempo somente de `generate(...)` (sem BFS ou métricas) |
+| `valid` | Indica se início e fim existem e estão conectados |
+| `invalid_reason` | `none`, `no_floor` ou `disconnected` |
+| `path_length` | Distância BFS do início ao fim (vazia se inválido) |
+| `path_straightness` | Distância Manhattan início-fim / `path_length` |
+| `floor_ratio` | Células de chão / células internas (não-borda) |
+| `num_components` | Número de regiões de chão desconectadas (vizinhança 4) |
+| `largest_component_ratio` | Maior região / total de chão |
+| `reachable_ratio` | Chão alcançável a partir do início / total de chão |
+| `dead_ends` | Células de chão com exatamente um vizinho de chão (vizinhança 4) |
+| `spatial_cv` | Coeficiente de variação (desvio padrão populacional / média) da densidade de chão em blocos 8x8 da grade completa; baixo = chão distribuído uniformemente, alto = chão concentrado |
 
-Ratios that are undefined (for example, no floor at all) are left empty. Together,
-`floor_ratio`, `largest_component_ratio`, `reachable_ratio` and `spatial_cv` describe
-the distribution of usable space. BFS and component labelling are iterative
-(`collections.deque` and explicit stacks), so 256x256 grids cannot overflow the stack.
+Razões indefinidas (por exemplo, ausência total de chão) são deixadas vazias.
+Juntas, `floor_ratio`, `largest_component_ratio`, `reachable_ratio` e `spatial_cv`
+descrevem a distribuição do espaço utilizável. BFS e rotulação de componentes são
+iterativos (`collections.deque` e pilhas explícitas), portanto grades 256x256 não podem
+causar estouro de pilha.
 
-### Timing protocol
+### Protocolo de tempo
 
-- `time.perf_counter_ns()` wraps `generator.generate(...)` and nothing else.
-- 20 warm-up generations (discarded, seeds offset by 10^9) before each batch.
-- The garbage collector is disabled during each measurement (`gc.disable()` /
-  `gc.enable()` in `try/finally`) and a full collection runs before each batch.
-- Batches are ordered size-first, so all algorithms of one size run close together in time.
-- Every algorithm uses the same seeds (0-999 in the main experiment) at every size.
+- `time.perf_counter_ns()` envolve somente `generator.generate(...)`.
+- 20 gerações de aquecimento (descartadas, sementes deslocadas em 10^9) antes de cada lote.
+- O coletor de lixo fica desativado durante cada medição (`gc.disable()` / `gc.enable()`
+  em `try/finally`) e uma coleta completa é executada antes de cada lote.
+- Os lotes são ordenados primeiro pelo tamanho, de modo que todos os algoritmos de um
+  mesmo tamanho sejam executados em intervalos próximos.
+- Todos os algoritmos usam as mesmas sementes (0-999 no experimento principal) em cada tamanho.
 
-### Experiments
+### Experimentos
 
-- **Main**: `ca` and `bsp` (default configs) at 64x64, 128x128 and 256x256, seeds 0-999
-  (6,000 maps).
-- **Sensitivity**: 128x128, seeds 0-499. CA: `fill_prob` in {0.40, 0.45, 0.50} x
-  `iterations` in {3, 5, 7}. BSP: `min_leaf_size` in {6, 10, 16} x `max_depth` in {4, 6, 8}.
-- **Cleanup** (optional): `ca_cleanup` at the main sizes and seeds.
+- **Principal**: `ca` e `bsp` (configurações padrão) em 64x64, 128x128 e 256x256,
+  sementes 0-999 (6.000 mapas).
+- **Sensibilidade**: 128x128, sementes 0-499. CA: `fill_prob` em {0,40; 0,45; 0,50} x
+  `iterations` em {3, 5, 7}. BSP: `min_leaf_size` em {6, 10, 16} x `max_depth`
+  em {4, 6, 8}.
+- **Limpeza** (opcional): `ca_cleanup` nos tamanhos e sementes principais.
 
-### Statistical analysis (`scripts/make_figures.py`)
+### Análise estatística (`scripts/make_figures.py`)
 
-Tables are written to `results/tables/` as CSV, Markdown and LaTeX:
+As tabelas são gravadas em `results/tables/` nos formatos CSV, Markdown e LaTeX:
 
-- `summary`: per algorithm and size, mean, standard deviation, median, quartiles, IQR and
-  Student-t 95% CI of the mean for `gen_time_ms`, `floor_ratio`,
-  `largest_component_ratio`, `spatial_cv` and `path_length` (valid maps only).
-- `validity`: valid-map rate per algorithm and size with the Wilson 95% interval and the
-  count of each invalid reason.
-- `tests_mann_whitney`: two-sided Mann-Whitney U for every metric, size and pair of
-  algorithms, with Cliff's delta (magnitude thresholds of Romano et al., 2006:
-  negligible < 0.147 <= small < 0.33 <= medium < 0.474 <= large) and Holm-adjusted p-values.
-  The maps of different algorithms are generated independently, so the samples are
-  treated as independent even though they share seeds.
-- `tests_fisher_validity`: Fisher's exact test on the valid/invalid 2x2 table of each pair.
-- `sensitivity`: validity (Wilson CI), mean floor ratio, components, spatial CV and time
-  per parameter combination.
+- `summary`: por algoritmo e tamanho, média, desvio padrão, mediana, quartis, IQR e
+  intervalo de confiança de 95% pela t de Student da média para `gen_time_ms`,
+  `floor_ratio`, `largest_component_ratio`, `spatial_cv` e `path_length`
+  (somente mapas válidos).
+- `validity`: taxa de mapas válidos por algoritmo e tamanho com intervalo de Wilson a
+  95% e contagem de cada motivo de invalidez.
+- `tests_mann_whitney`: Mann-Whitney U bilateral para todas as métricas, tamanhos e pares
+  de algoritmos, com delta de Cliff (limiares de magnitude de Romano et al., 2006:
+  insignificante < 0,147 <= pequeno < 0,33 <= médio < 0,474 <= grande) e valores-p
+  ajustados por Holm. Os mapas de algoritmos diferentes são gerados
+  independentemente, portanto as amostras são tratadas como independentes mesmo
+  compartilhando as sementes.
+- `tests_fisher_validity`: teste exato de Fisher sobre a tabela 2x2 válido/inválido de
+  cada par.
+- `sensitivity`: validade (IC de Wilson), média de floor ratio, componentes, CV espacial
+  e tempo por combinação de parâmetros.
 
-With 1,000 maps per group almost every difference is statistically significant; report
-the effect sizes (Cliff's delta) alongside the p-values.
+Com 1.000 mapas por grupo, quase toda diferença é estatisticamente significativa;
+relate os tamanhos de efeito (delta de Cliff) junto aos valores-p.
 
-### Figures (`results/figures/`, 300 dpi, white background)
+### Figuras (`results/figures/`, 300 dpi, fundo branco)
 
-1. `fig1_gen_time_boxplot.png`: generation time per algorithm, grouped by size (log scale).
-2. `fig2_time_scaling.png`: mean time vs. number of cells (log-log) with 95% CIs and the
-   fitted log-log slope (about 1 means linear growth).
-3. `fig3_validity.png`: validity rate per algorithm and size with Wilson error bars.
-4. `fig4_floor_ratio_hist.png`: overlaid `floor_ratio` histograms per size.
-5. `fig5_density_heatmap.png`: per-position floor frequency over the 1,000 maps of
-   128x128 of each algorithm (regenerated from the seeds), showing spatial bias.
-6. `fig6_sensitivity.png`: validity and mean `floor_ratio` per parameter combination.
-7. `fig7_samples.png`: four maps per algorithm with start, end and BFS path.
+1. `fig1_gen_time_boxplot.png`: tempo de geração por algoritmo, agrupado por tamanho
+   (escala logarítmica).
+2. `fig2_time_scaling.png`: tempo médio versus número de células (escala log-log),
+   com ICs de 95% e inclinação ajustada no log-log (cerca de 1 significa crescimento linear).
+3. `fig3_validity.png`: taxa de validade por algoritmo e tamanho com barras de erro de Wilson.
+4. `fig4_floor_ratio_hist.png`: histogramas sobrepostos de `floor_ratio` por tamanho.
+5. `fig5_density_heatmap.png`: frequência de chão por posição nos 1.000 mapas 128x128
+   de cada algoritmo (regenerados pelas sementes), mostrando viés espacial.
+6. `fig6_sensitivity.png`: validade e média de `floor_ratio` por combinação de parâmetros.
+7. `fig7_samples.png`: quatro mapas por algoritmo com início, fim e caminho BFS.
 
-Algorithm colours are fixed per algorithm across all figures (CA blue, BSP orange,
-CA + cleanup green) and were checked for colour-vision-deficiency separation.
+As cores dos algoritmos são fixas em todas as figuras (CA azul, BSP laranja,
+CA + limpeza verde) e foram verificadas quanto à separação para deficiência de visão de cores.
 
-## Interactive viewer
+## Visualizador interativo
 
 `uv run python -m pcg.render.viewer [--size 128] [--seed 0] [--tile 5]`
 
-| Key | Action |
+| Tecla | Ação |
 |---|---|
-| `1` / `2` / `3` | CA / BSP / CA + cleanup |
-| `Space` / `Backspace` | Next / previous seed |
-| `P` | Show or hide the BFS path |
-| `C` | Colour connected components |
-| `S` | Save the current map as PNG in `results/samples/` |
-| `Esc` / `Q` | Quit |
+| `1` / `2` / `3` | CA / BSP / CA + limpeza |
+| `Espaço` / `Backspace` | Próxima / anterior semente |
+| `P` | Mostrar ou ocultar o caminho BFS |
+| `C` | Colorir componentes conectados |
+| `S` | Salvar o mapa atual como PNG em `results/samples/` |
+| `Esc` / `Q` | Sair |
 
-The header shows the algorithm, seed, generation time, number of components and validity.
+O cabeçalho mostra o algoritmo, a semente, o tempo de geração, o número de componentes
+e a validade.
 
-## Tests
+## Testes
 
-`uv run pytest` covers determinism, border and dimensions for every generator, a
-hand-computed CA iteration on a 5x5 grid, BSP connectivity over 200 seeds and its tree
-invariants, BFS and components on hand-written grids, the endpoint tie-break rule, the
-metrics on hand-made grids, the runner CSV format, the statistical helpers and an
-end-to-end report build.
+`uv run pytest` cobre determinismo, borda e dimensões de todos os geradores, uma
+iteração do CA calculada manualmente em uma grade 5x5, conectividade BSP em 200 sementes
+e seus invariantes da árvore, BFS e componentes em grades escritas manualmente, a regra
+de desempate dos pontos finais, as métricas em grades feitas manualmente, o formato CSV
+do executor, os auxiliares estatísticos e uma geração completa de relatório de ponta a ponta.
